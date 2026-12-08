@@ -45,18 +45,42 @@ interface PersistedGmailToken {
   scopeVersion?: number;
 }
 
-// Supports optional VITE_FIREBASE_* env overrides when deploying under an @rvce.edu.in Workspace project
-const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+// Official RVCE Workspace Firebase Web App config (public browser client config for nexamail-28f2e)
+const RVCE_WORKSPACE_FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyC6PaB1z7ATsQXSpyzZtNThCX6Z2wAvRcw',
+  authDomain: 'nexamail-28f2e.firebaseapp.com',
+  projectId: 'nexamail-28f2e',
+  storageBucket: 'nexamail-28f2e.firebasestorage.app',
+  messagingSenderId: '835221544181',
+  appId: '1:835221544181:web:615578f4e0353e8893f9bc',
+  measurementId: 'G-YWMDZXHZWD',
+};
+
+const isAiStudioOrLocalHost =
+  typeof window !== 'undefined' &&
+  /^(localhost|127\.0\.0\.1|ais-(dev|pre)-)/i.test(window.location.hostname || '');
+
+// On public production hosts (Vercel/Render), default to the @rvce.edu.in Workspace project (nexamail-28f2e).
+// Direct literal import.meta.env.VITE_* expressions are required so Vite statically replaces them at build time.
+const viteApiKey = import.meta.env.VITE_FIREBASE_API_KEY?.trim();
+const viteAuthDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim();
+const viteProjectId = import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim();
+const viteAppId = import.meta.env.VITE_FIREBASE_APP_ID?.trim();
+const viteStorageBucket = import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim();
+const viteMessagingSenderId = import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim();
+
+const baseFirebaseConfig = isAiStudioOrLocalHost
+  ? firebaseConfigDefault
+  : RVCE_WORKSPACE_FIREBASE_CONFIG;
+
 const firebaseConfig = {
-  ...firebaseConfigDefault,
-  ...(env.VITE_FIREBASE_API_KEY ? { apiKey: env.VITE_FIREBASE_API_KEY } : {}),
-  ...(env.VITE_FIREBASE_AUTH_DOMAIN ? { authDomain: env.VITE_FIREBASE_AUTH_DOMAIN } : {}),
-  ...(env.VITE_FIREBASE_PROJECT_ID ? { projectId: env.VITE_FIREBASE_PROJECT_ID } : {}),
-  ...(env.VITE_FIREBASE_APP_ID ? { appId: env.VITE_FIREBASE_APP_ID } : {}),
-  ...(env.VITE_FIREBASE_STORAGE_BUCKET ? { storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET } : {}),
-  ...(env.VITE_FIREBASE_MESSAGING_SENDER_ID
-    ? { messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID }
-    : {}),
+  ...baseFirebaseConfig,
+  ...(viteApiKey ? { apiKey: viteApiKey } : {}),
+  ...(viteAuthDomain ? { authDomain: viteAuthDomain } : {}),
+  ...(viteProjectId ? { projectId: viteProjectId } : {}),
+  ...(viteAppId ? { appId: viteAppId } : {}),
+  ...(viteStorageBucket ? { storageBucket: viteStorageBucket } : {}),
+  ...(viteMessagingSenderId ? { messagingSenderId: viteMessagingSenderId } : {}),
 };
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);

@@ -26,6 +26,7 @@ import {
   hasSportsCulturalFestSignal,
   hasStrictAcademicSignal,
   isImportantRvceSender,
+  isOfficialInstitutionalOrGovEmail,
   isOfficialPopularWebsiteEmail,
   matchMessageDeterministically,
   parseTrainingOrderLocallyFallback,
@@ -478,31 +479,34 @@ async function classifyBatchWithGemini(
           .join('\n')}`
       : '';
 
-  const systemInstruction = `Classify each email into EXACTLY ONE category from ${JSON.stringify(validCategoryIds)}.
+  const systemInstruction = `You are an expert RVCE campus email classifier. Use both the rules below AND common sense / general knowledge to classify each email into EXACTLY ONE category from ${JSON.stringify(validCategoryIds)}.
 Rules:
 ${rulesContext}
-- "general": Personal sent emails, Google security alerts, official emails from popular legitimate websites (GitHub, LinkedIn, Google, Amazon, Flipkart, Swiggy, Zomato, Netflix, Spotify, Coursera, LeetCode, banks, etc.), AND ALL sports emails (trials, physical education, runs), cultural emails (CARV, EVOKE, auditions, music, dance, fashion), and college/departmental fests (REACT, Synergy, Aeromania, Ignitron).
-STRICT PRIORITY RULES:
-0. IMPORTANT RVCE LEADERSHIP, FACULTY, ADMIN & SPORTS SENDERS (Principal, Vice Principal, Deans, HODs, RVCE faculty, Dr. B M Sagar / sagarbm@rvce.edu.in / dean.studentaffairs@rvce.edu.in, rv@rvei.edu.in, dirped@rvce.edu.in, sports@rvce.edu.in, vidyavathipatil@yahoo.com, nivnirmal@gmail.com, sakshath.tn@gmail.com):
-   - NEVER classify any email from these trusted RVCE senders as "spam".
+- "general": Extra-curricular and campus activities (sports, trials, tournaments, physical education, hackathons, ideathons, datathons, walkathons, marathons, cyclothons, cultural fests like 8th Mile/CARV/EVOKE/REACT/Synergy/Aeromania/Ignitron, auditions, music, dance, fashion, competitions, quizzes, workshops, seminars, campus celebrations), personal sent emails, Google security alerts, and official emails from popular legitimate websites (GitHub, LinkedIn, Google, Amazon, Flipkart, Swiggy, Zomato, Netflix, Spotify, Coursera, LeetCode, banks, etc.).
+STRICT PRIORITY RULES (apply common sense and read the actual email meaning):
+0. EXPERIENTIAL LEARNING (EL) ABSOLUTE OVERRIDE -> "academic":
+   - ALL emails about Experiential Learning / EL (any mention of "Experiential Learning", "EL", "EL phase", "EL evaluation", "EL team", "EL project", "EL review", "EL marks", "EL expo/exhibition", "EL presentation", "EL report", "EL guide/mentor", etc.) MUST be strictly categorized under "academic" — NEVER "general", "clubs", "surveys", "volunteering", or "spam".
+0.5. ALL RVCE STAFF, LEADERSHIP, FACULTY, ADMIN & SPORTS SENDERS (Principal, Vice Principal, Deans, HODs, all RVCE staff/faculty @rvce.edu.in, @rvei.edu.in, Dr. B M Sagar, dirped@rvce.edu.in, sports@rvce.edu.in, vidyavathipatil@yahoo.com, nivnirmal@gmail.com, sakshath.tn@gmail.com):
+   - NEVER classify ANY email from RVCE staff/faculty/leadership as "spam" under any circumstance.
    - NEVER route their emails to "clubs" just because of a sender display name or email signature title (e.g., "Coding Club Head", "Faculty Advisor", "Dean Student Affairs").
-   - Inspect the email subject and main body strictly: if about coursework, CIE/SEE exams, EL / Experiential Learning, syllabus, attendance, marks, or academic circulars -> "academic"; if about events, walkathons, hackathons, sports, cultural, fests, workshops, seminars, or any extra activities -> "general"; ONLY if the main body is genuinely about clubs (club recruitment, club induction, club meetings, student club operations/activities) -> "clubs".
-1. CLUBS OVERRIDE (HIGHEST PRIORITY OVER ACADEMIC — except signature-only titles from Important RVCE Senders above): If the word "club" (case-insensitive) appears anywhere in the subject, sender name, or body—or if it is about club recruitments, club sessions, or club events—classify it EXCLUSIVELY as "clubs", even if sent or forwarded by a lecturer, professor, HOD, Librarian, or Dean.
-2. SURVEYS: Any email containing surveys, questionnaires, feedback forms, or polls MUST go to "surveys" and NEVER "academic".
-3. VOLUNTEERING: NSS, NCC, blood donation, cleanliness/plantation drives, NGO/social outreach, community service, charity camps -> "volunteering".
-4. SPORTS, CULTURAL & FESTS -> "general" (NEVER "academic"): sports trials, physical education, runs, walkathons, hackathons, CARV/EVOKE auditions, music, dance, fashion, REACT, Synergy, Aeromania, Ignitron, departmental/college fests, and all extra activities.
-5. PROMOTIONS & SPAM -> "spam": Promotional/marketing blasts (Lenovo, Unlox, Corizo), fake/paid internships, fake rewards/lotteries, unauthorized scholarships, phishing/scams, or Gmail-flagged SPAM (NEVER for important RVCE senders).
-6. STRICT ACADEMIC -> "academic": Reserve ONLY for coursework, Experiential Learning (ANY email mentioning "Experiential Learning", "EL", "EL phase", "EL evaluation", "EL team", "EL project", or "EL review" MUST be strictly categorized under "academic", NEVER "general"), CIE/SEE exams, seating arrangements, syllabus, Google Classroom updates, MATLAB Grader, and official academic circulars. NEVER classify an email as "academic" just because it is from @rvce.edu.in.
+   - Read the actual subject and body carefully with general sense: coursework, CIE/SEE exams, EL, syllabus, timetable, assignments, lab manuals, marks, attendance, academic circulars -> "academic"; volunteering drives (NSS/NCC/blood donation/NGO/social outreach) -> "volunteering"; surveys/feedback forms -> "surveys"; extra activities (sports, hackathons, walkathons, ideathons, cultural fests, competitions, workshops, seminars, campus events) -> "general"; ONLY genuinely club-focused content (club recruitment, club induction, club meetings, club membership/activities) -> "clubs".
+1. VOLUNTEERING -> "volunteering": NSS, NCC, blood donation, cleanliness/plantation drives, NGO/social outreach, community service, relief/charity camps, civic volunteering.
+2. CLUBS -> "clubs": Genuinely about student clubs (club recruitments, inductions, sessions, meetings, orientations, memberships, club fairs/activities — never signature-only titles from staff).
+3. SURVEYS -> "surveys": Surveys, questionnaires, feedback forms, or campus polls (unless about Experiential Learning).
+4. GENERAL (EXTRA ACTIVITIES & CAMPUS LIFE) -> "general": Sports, hackathons, walkathons, ideathons, marathons, cultural fests, college/departmental fests, auditions, competitions, workshops, seminars, general campus notices, and trusted popular websites.
+5. SPAM -> "spam": Unsolicited promotional/marketing blasts (Lenovo, Unlox, Corizo, paid bootcamps/certificates), fake/paid internships, lotteries/rewards, phishing/scams, or unauthorized spam (NEVER RVCE staff/faculty or trusted popular websites).
+6. ACADEMIC -> "academic": Experiential Learning (EL), coursework, CIE/SEE exams, seating arrangements, syllabus, timetables, assignments, lab manuals, attendance, marks/grades, Google Classroom, MATLAB Grader, and official academic circulars. NEVER classify an email as "academic" solely because the sender is @rvce.edu.in.
 Match sender identity ONLY from the From: address (never To:).${feedbackContext}
 Return valid categoryId from ${JSON.stringify(validCategoryIds)}, confidence (0-1), and a crisp reason (<=12 words).`;
 
   const promptPayload = emails.map((m) => {
-    const importantRvce = isImportantRvceSender(m);
+    const protectedStaffOrInst =
+      isImportantRvceSender(m) || isOfficialInstitutionalOrGovEmail(m.fromEmail);
     const rawText = m.bodyExcerpt || m.snippet || '';
-    const cleanedText = importantRvce
-      ? stripEmailSignature(rawText).slice(0, 320)
-      : decodeHtmlEntities(m.snippet || m.bodyExcerpt).slice(0, 260);
-    const safeLabels = importantRvce
+    const cleanedText = protectedStaffOrInst
+      ? stripEmailSignature(rawText).slice(0, 600)
+      : decodeHtmlEntities(m.bodyExcerpt || m.snippet).slice(0, 500);
+    const safeLabels = protectedStaffOrInst
       ? (m.labels || []).filter((label) => label !== 'SPAM')
       : m.labels || [];
     return {
@@ -587,18 +591,28 @@ Return valid categoryId from ${JSON.stringify(validCategoryIds)}, confidence (0-
 
     const sourceEmail = emailById.get(item.id);
     if (sourceEmail) {
+      const fullSource = {
+        fromName: sourceEmail.fromName,
+        fromEmail: sourceEmail.fromEmail,
+        subject: sourceEmail.subject,
+        snippet: sourceEmail.snippet,
+        bodyText: sourceEmail.bodyExcerpt,
+      };
       const fromImportantRvce = isImportantRvceSender(sourceEmail);
-      // Important RVCE sender guardrails: NEVER Spam, never false Clubs from signatures, and extra activities -> General
-      if (fromImportantRvce) {
+      const fromInstitutional = isOfficialInstitutionalOrGovEmail(sourceEmail.fromEmail);
+      // RVCE staff / institutional guardrails: NEVER Spam, never false Clubs from signatures, and extra activities -> General
+      if (fromImportantRvce || fromInstitutional) {
         const cleanedSource = {
+          fromEmail: sourceEmail.fromEmail,
           subject: sourceEmail.subject,
           snippet: stripEmailSignature(sourceEmail.snippet),
           bodyText: stripEmailSignature(sourceEmail.bodyExcerpt),
         };
         if (safeCategory === 'spam') {
           safeCategory = 'general';
-          reason = 'Important RVCE sender email routed to General Inbox.';
+          reason = 'Official RVCE / institutional email routed to General Inbox.';
         } else if (
+          fromImportantRvce &&
           safeCategory === 'clubs' &&
           !hasGenuineClubContentSignal({
             subject: sourceEmail.subject,
@@ -607,7 +621,7 @@ Return valid categoryId from ${JSON.stringify(validCategoryIds)}, confidence (0-
           })
         ) {
           safeCategory = 'general';
-          reason = 'Non-club notice from RVCE sender routed to General Inbox.';
+          reason = 'Non-club notice from RVCE staff routed to General Inbox.';
         } else if (
           safeCategory === 'academic' &&
           hasExtraActivitiesSignal({
@@ -622,33 +636,30 @@ Return valid categoryId from ${JSON.stringify(validCategoryIds)}, confidence (0-
           reason = 'Campus event / extra activity routed to General Inbox.';
         }
       }
-      // Clubs override: never let a club email appear in Academic
-      if (safeCategory === 'academic' && allowedSet.has('clubs') && hasClubSignal(sourceEmail)) {
-        safeCategory = 'clubs';
-        reason = 'Routed exclusively to Clubs.';
-      }
-      // Experiential Learning (EL) guardrail: strictly Academic, never General
-      if (
-        safeCategory === 'general' &&
-        allowedSet.has('academic') &&
-        hasExperientialLearningSignal(sourceEmail)
-      ) {
+      const isExperientialLearning = hasExperientialLearningSignal(fullSource);
+      // Experiential Learning (EL) absolute guardrail: strictly Academic, NEVER General/Clubs/Surveys/Volunteering/Spam
+      if (isExperientialLearning && allowedSet.has('academic')) {
         safeCategory = 'academic';
-        reason = 'Experiential Learning (EL) routed to Academic.';
-      }
-      // Sports, cultural & fests override: always General Inbox, never Academic
-      if (
-        safeCategory === 'academic' &&
-        hasSportsCulturalFestSignal(sourceEmail) &&
-        !hasExperientialLearningSignal(sourceEmail)
-      ) {
-        safeCategory = 'general';
-        reason = 'Sports, cultural, or fest mail routed to General Inbox.';
-      }
-      // Protect trusted official websites from false Spam tagging
-      if (safeCategory === 'spam' && isOfficialPopularWebsiteEmail(sourceEmail.fromEmail)) {
-        safeCategory = 'general';
-        reason = 'Official email from a popular website routed to General Inbox.';
+        reason = 'Experiential Learning (EL) strictly routed to Academic.';
+      } else {
+        // Clubs override: never let a non-EL club email appear in Academic
+        if (safeCategory === 'academic' && allowedSet.has('clubs') && hasClubSignal(fullSource)) {
+          safeCategory = 'clubs';
+          reason = 'Routed exclusively to Clubs.';
+        }
+        // Sports, hackathons, walkathons, ideathons, cultural & fests override: always General Inbox, never Academic
+        if (safeCategory === 'academic' && hasSportsCulturalFestSignal(fullSource)) {
+          safeCategory = 'general';
+          reason = 'Sports, hackathon, cultural, or extra activity routed to General Inbox.';
+        }
+        // Protect trusted official websites & institutional senders from false Spam tagging
+        if (
+          safeCategory === 'spam' &&
+          (isOfficialPopularWebsiteEmail(sourceEmail.fromEmail) || fromInstitutional || fromImportantRvce)
+        ) {
+          safeCategory = 'general';
+          reason = 'Trusted official email routed to General Inbox.';
+        }
       }
     }
 
@@ -2211,7 +2222,7 @@ export function createApiApp(): express.Express {
           fromEmail: msg.fromEmail,
           subject: decodeHtmlEntities(msg.subject),
           snippet: decodeHtmlEntities(msg.snippet),
-          bodyExcerpt: decodeHtmlEntities((msg.bodyText || msg.snippet || '').slice(0, 240)),
+          bodyExcerpt: decodeHtmlEntities((msg.bodyText || msg.snippet || '').slice(0, 700)),
           labels: relevantLabels.length > 0 ? relevantLabels : undefined,
         });
       }

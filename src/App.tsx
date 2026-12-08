@@ -433,8 +433,8 @@ export default function App() {
               fromEmail: m.fromEmail,
               to: m.to,
               subject: m.subject,
-              snippet: m.snippet.slice(0, 180),
-              bodyText: (m.bodyText || m.snippet || '').slice(0, 240),
+              snippet: m.snippet.slice(0, 320),
+              bodyText: (m.bodyText || m.snippet || '').slice(0, 700),
               labelIds: m.labelIds,
               dateIso: m.dateIso,
               unread: m.unread,
@@ -510,20 +510,104 @@ export default function App() {
         totalEstimateRef.current = meta.totalEstimate;
       }
 
-      // One-time migrations on cached emails (EL -> Academic, and important RVCE senders body-based routing)
-      const needsElMigration = !meta?.elToAcademicMigrated && deduped.length > 0;
+      // One-time full inbox recheck migration (re-evaluates all non-manually-moved cached emails with upgraded rules & general sense)
+      const needsFullRecheck = !meta?.fullRecheckMigratedV1 && deduped.length > 0;
+      const needsElMigration =
+        (!meta?.elToAcademicMigrated ||
+          !meta?.elToAcademicMigratedV2 ||
+          !meta?.elStrictAcademicMigrated) &&
+        deduped.length > 0;
       const needsImportantRvceMigration =
         (!meta?.bmSagarMigrated || !meta?.importantRvceSendersMigrated) && deduped.length > 0;
 
-      if (needsElMigration || needsImportantRvceMigration) {
+      const ambiguousForAiRecheck: MailMessage[] = [];
+
+      if (needsFullRecheck || needsElMigration || needsImportantRvceMigration) {
         const migratedUpdates: MailMessage[] = [];
         deduped = deduped.map((msg) => {
-          // 1. Important RVCE senders migration (re-checks body & guarantees never Spam; preserves manual moves)
+          // Preserve manual user moves and trashed/personal-sent-only emails
           if (
-            needsImportantRvceMigration &&
-            isImportantRvceSender(msg) &&
-            msg.classification?.matchedBy !== 'user_feedback'
+            msg.classification?.matchedBy === 'user_feedback' ||
+            msg.labelIds?.includes('TRASH')
           ) {
+            return msg;
+          }
+
+          if (needsFullRecheck) {
+            const directMatch = matchMessageDeterministically(msg, rulesRef.current);
+            if (directMatch) {
+              const nextCls: MailClassification = {
+                categoryId: directMatch.categoryId,
+                confidence: 1.0,
+                matchedBy: 'directory',
+                reason: directMatch.rule
+                  ? `Matched ${directMatch.rule.shortName} (${directMatch.matchedEntry}).`
+                  : `Routed to General Inbox (${directMatch.matchedEntry}).`,
+              };
+              if (nextCls.categoryId !== msg.classification?.categoryId) {
+                const updated: MailMessage = { ...msg, classification: nextCls };
+                migratedUpdates.push(updated);
+                return updated;
+              }
+              return msg;
+            }
+
+            if (canFastPathOfficialWebsiteToGeneral(msg, rulesRef.current, feedbackRef.current)) {
+              if ((msg.classification?.categoryId || 'general') !== 'general') {
+                const updated: MailMessage = {
+                  ...msg,
+                  classification: {
+                    categoryId: 'general',
+                    confidence: 0.96,
+                    matchedBy: 'directory',
+                    reason: 'Official email from a popular website routed to General Inbox.',
+                  },
+                };
+                migratedUpdates.push(updated);
+                return updated;
+              }
+              return msg;
+            }
+
+            // Ambiguous email: apply safe local fallback immediately (guarantees staff never in Spam),
+            // and queue for Gemini general-sense recheck if online token is available.
+            const fallbackCls = classifyMessageLocallyFallback(
+              msg,
+              rulesRef.current,
+              feedbackRef.current
+            );
+            ambiguousForAiRecheck.push(msg);
+            if (fallbackCls.categoryId !== msg.classification?.categoryId) {
+              const updated: MailMessage = { ...msg, classification: fallbackCls };
+              migratedUpdates.push(updated);
+              return updated;
+            }
+            return msg;
+          }
+
+          // 1. Experiential Learning (EL) strict migration (ANY mailbox -> Academic, skips personal SENT-only & manual moves)
+          if (
+            needsElMigration &&
+            !(msg.labelIds?.includes('SENT') && !msg.labelIds?.includes('INBOX'))
+          ) {
+            const currentCat = msg.classification?.categoryId || 'general';
+            if (currentCat !== 'academic' && hasExperientialLearningSignal(msg)) {
+              const updated: MailMessage = {
+                ...msg,
+                classification: {
+                  categoryId: 'academic',
+                  confidence: 1.0,
+                  matchedBy: 'directory',
+                  reason: 'Experiential Learning (EL) strictly routed to Academic.',
+                },
+              };
+              migratedUpdates.push(updated);
+              return updated;
+            }
+          }
+
+          // 2. Important RVCE senders migration (re-checks body & guarantees never Spam; preserves manual moves)
+          if (needsImportantRvceMigration && isImportantRvceSender(msg)) {
             const nextCls = classifyMessageLocallyFallback(
               msg,
               rulesRef.current,
@@ -535,24 +619,6 @@ export default function App() {
               return updated;
             }
             return msg;
-          }
-
-          // 2. Experiential Learning (EL) migration (General -> Academic)
-          if (needsElMigration) {
-            const currentCat = msg.classification?.categoryId || 'general';
-            if (currentCat === 'general' && hasExperientialLearningSignal(msg)) {
-              const updated: MailMessage = {
-                ...msg,
-                classification: {
-                  categoryId: 'academic',
-                  confidence: 1.0,
-                  matchedBy: 'directory',
-                  reason: 'Experiential Learning (EL) routed to Academic.',
-                },
-              };
-              migratedUpdates.push(updated);
-              return updated;
-            }
           }
 
           return msg;
@@ -574,8 +640,11 @@ export default function App() {
           lastSyncedAt: meta?.lastSyncedAt || Date.now(),
           latestMessageTimestamp: latestSec,
           elToAcademicMigrated: true,
+          elToAcademicMigratedV2: true,
+          elStrictAcademicMigrated: true,
           bmSagarMigrated: true,
           importantRvceSendersMigrated: true,
+          fullRecheckMigratedV1: true,
         });
       } else {
         elMigratedRef.current = Boolean(meta?.elToAcademicMigrated);
@@ -600,6 +669,14 @@ export default function App() {
         await classifyMessages(unclassified, rulesRef.current, feedbackRef.current, {
           accountEmail: connected.email,
           forceReclassify: false,
+        });
+      }
+
+      // If one-time full recheck found ambiguous cached emails and we have an active Gmail token, refine them with Gemini general-sense reasoning
+      if (ambiguousForAiRecheck.length > 0 && getGmailAccessToken(connected.email)) {
+        void classifyMessages(ambiguousForAiRecheck, rulesRef.current, feedbackRef.current, {
+          accountEmail: connected.email,
+          forceReclassify: true,
         });
       }
 
@@ -865,8 +942,11 @@ export default function App() {
             lastSyncedAt: now,
             latestMessageTimestamp: latestTimestampRef.current,
             elToAcademicMigrated: true,
+            elToAcademicMigratedV2: true,
+            elStrictAcademicMigrated: true,
             bmSagarMigrated: true,
             importantRvceSendersMigrated: true,
+            fullRecheckMigratedV1: true,
           });
           updatePersistedLastSync(now);
 
@@ -1018,8 +1098,11 @@ export default function App() {
           lastSyncedAt: now,
           latestMessageTimestamp: latestTimestampRef.current,
           elToAcademicMigrated: true,
+          elToAcademicMigratedV2: true,
+          elStrictAcademicMigrated: true,
           bmSagarMigrated: true,
           importantRvceSendersMigrated: true,
+          fullRecheckMigratedV1: true,
         });
         updatePersistedLastSync(now);
 
@@ -1539,8 +1622,26 @@ export default function App() {
           fullBodyLoaded: true,
         };
 
-        // For important RVCE senders, re-verify category using the newly loaded full body (unless manually moved)
+        // Re-verify category with newly loaded full body for EL emails and important RVCE senders (unless manually moved)
+        const isPersonalSentOnly = Boolean(
+          hydrated.labelIds?.includes('SENT') && !hydrated.labelIds?.includes('INBOX')
+        );
         if (
+          !isPersonalSentOnly &&
+          hydrated.classification?.matchedBy !== 'user_feedback' &&
+          (hydrated.classification?.categoryId || 'general') !== 'academic' &&
+          hasExperientialLearningSignal(hydrated)
+        ) {
+          hydrated = {
+            ...hydrated,
+            classification: {
+              categoryId: 'academic',
+              confidence: 1.0,
+              matchedBy: 'directory',
+              reason: 'Experiential Learning (EL) strictly routed to Academic.',
+            },
+          };
+        } else if (
           isImportantRvceSender(hydrated) &&
           hydrated.classification?.matchedBy !== 'user_feedback'
         ) {

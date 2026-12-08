@@ -910,9 +910,9 @@ const CLUB_WORD_REGEX = /\bclubs?\b|club\s*(?:recruitment|recruitments|induction
 const SURVEY_SIGNAL_REGEX =
   /\b(surveys?|questionnaires?|feedback\s+forms?|course\s+feedback|student\s+feedback|campus\s+poll|opinion\s+poll|surveymonkey|qualtrics|typeform)\b/i;
 
-// Sports, Cultural & College/Departmental Fest emails → General Inbox (NEVER Academic)
+// Sports, Hackathons, Walkathons, Ideathons, Cultural & College/Departmental Fest emails -> General Inbox (NEVER Academic)
 const SPORTS_CULTURAL_FEST_REGEX =
-  /\b(sports\s+trials?|selection\s+trials?|physical\s+education|dept\.?\s+of\s+physical\s+education|department\s+of\s+physical\s+education|sports\s+day|annual\s+sports|inter-?collegiate\s+(?:sports|tournament|match)|marathon|cyclothon|walkathon|fun\s+run|rvce\s+run|5k\s+run|10k\s+run|athletics\s+meet|cricket\s+trials?|football\s+trials?|basketball\s+trials?|badminton\s+trials?|volleyball\s+trials?|kabaddi\s+trials?|throwball\s+trials?|chess\s+trials?|table\s+tennis\s+trials?|swimming\s+trials?|carv\b|evoke\b|auditions?\b|cultural\s+(?:auditions?|team|fest|event|events|night|day)|fashion\s+(?:show|team|auditions?)|dance\s+(?:auditions?|team|competition|troupe)|music\s+(?:auditions?|team|competition|night)|battle\s+of\s+bands|alaap\b|footprints?\b|8th\s*mile|eighth\s+mile|react\s+(?:20\d\d|fest|symposium|event|tech)|synergy\s*(?:20\d\d|fest|event|rvce)?|\bsynergy\b|\baeromania\b|\bignitron\b|\btech\s*fest\b|\bcollege\s+fest\b|\bdepartment(?:al)?\s+fest\b|\bannual\s+fest\b|\bfest\s+registration\b|\bcultural\s+extravaganza\b)\b/i;
+  /\b(sports\s+(?:trials?|day|meet|fest|event|events|tournament)|selection\s+trials?|physical\s+education|dept\.?\s+of\s+physical\s+education|department\s+of\s+physical\s+education|annual\s+sports|inter-?collegiate?\s+(?:sports|tournament|match|fest|competition)|marathon|cyclothon|walkathon|hackathon|hack-?a-?thon|ideathon|datathon|makeathon|codeathon|codathon|fun\s+run|rvce\s+run|5k\s+run|10k\s+run|awareness\s+run|athletics\s+meet|cricket\s+(?:trials?|tournament|match)|football\s+(?:trials?|tournament|match)|basketball\s+(?:trials?|tournament|match)|badminton\s+(?:trials?|tournament|match)|volleyball\s+(?:trials?|tournament|match)|kabaddi\s+(?:trials?|tournament|match)|throwball\s+(?:trials?|tournament|match)|chess\s+(?:trials?|tournament|match)|table\s+tennis\s+(?:trials?|tournament|match)|swimming\s+(?:trials?|meet)|esports\s+tournament|gaming\s+tournament|carv\b|evoke\b|auditions?\b|cultural\s+(?:auditions?|team|fest|fests|event|events|night|day|extravaganza)|fashion\s+(?:show|team|auditions?)|dance\s+(?:auditions?|team|competition|troupe|fest)|music\s+(?:auditions?|team|competition|night|fest)|battle\s+of\s+bands|alaap\b|footprints?\b|8th\s*mile|eighth\s+mile|react\s+(?:20\d\d|fest|symposium|event|tech)|synergy\s*(?:20\d\d|fest|event|rvce)?|\bsynergy\b|\baeromania\b|\bignitron\b|\btech\s*fest\b|\bcollege\s+fest\b|\bdepartment(?:al)?\s+fest\b|\bannual\s+fest\b|\bfest\s+registration\b|quiz\s+(?:competition|contest|fest)|debate\s+(?:competition|contest)|model\s+united\s+nations|\bmun\b|treasure\s+hunt|freshers\s+(?:day|party|event)|farewell\s+(?:day|party|event)|ethnic\s+day|yoga\s+day|kannada\s+rajyotsava|annual\s+day|founders?\s+day|extra-?curricular|extra\s+activit(?:y|ies))\b/i;
 
 const REACT_FEST_REGEX = /\bREACT\b/;
 
@@ -1073,14 +1073,15 @@ const GOOGLE_SECURITY_ALERT_REGEX =
 
 // Experiential Learning (EL) signal — strictly categorized under Academic (NEVER General)
 const EXPERIENTIAL_LEARNING_PHRASE_REGEX =
-  /\b(experiential[\s-]+learning|el[\s-]*(?:phase|phases|evaluation|evaluations|team|teams|project|projects|review|reviews|presentation|presentations|submission|submissions|rubric|rubrics|topic|topics|report|reports|group|groups|batch|batches|marks|guide|mentor|coordinator|viva|synopsis|demo|exhibition|schedule|timetable|registration|formation|allotment|panel|slot|slots|[1-4]|i{1,3}))\b/i;
+  /\b(experiential[\s-]+learning|experential[\s-]+learning|experimental[\s-]+learning|el[\s-]*(?:phase|phases|evaluation|evaluations|team|teams|project|projects|review|reviews|presentation|presentations|submission|submissions|rubric|rubrics|topic|topics|report|reports|group|groups|batch|batches|marks|guide|mentor|coordinator|viva|synopsis|demo|expo|exhibition|schedule|timetable|registration|formation|allotment|panel|slot|slots|ppt|ppts|poster|video|form|forms|link|sheet|list|members?|leader|title|abstract|theme|domain|problem\s+statement|assessment|grading|deadline|venue|room|lab|faculty|circular|notice|update|guidelines|format|template|portal|meeting|session|[1-4]|i{1,3})\b|(?:phase[\s-]*(?:[1-4]|i{1,3})|about|regarding|reg\.?|for|your|our|submit|submitting|inter-?disciplinary|course|department(?:al)?|sem(?:ester)?|year|1st\s+year|2nd\s+year|3rd\s+year|first\s+year|second\s+year|third\s+year)\s+el\b)/i;
 
-const EXPERIENTIAL_LEARNING_UPPER_EL_REGEX = /(?:^|[\s([\-:,/])(?:EL|E\.L\.?)(?=$|[\s)\]\-:.,/!?])/;
-const EXPERIENTIAL_LEARNING_SUBJECT_EL_REGEX = /\bel\b/i;
+const EXPERIENTIAL_LEARNING_UPPER_EL_REGEX =
+  /(?:^|[\s([\-:,/'"#])(?:EL|E\.L\.?|E\s+L|EL[\s-]?[1-4]|EL-(?:I|II|III|IV))(?=$|[\s)\]\-:.,/!?'"#])/;
+const EXPERIENTIAL_LEARNING_SUBJECT_EL_REGEX = /\bel\b|\be\.l\.?\b/i;
 
 // Strict Academic signal: coursework, Experiential Learning (EL), CIE/SEE exams, seating arrangements, syllabus, Google Classroom, MATLAB Grader, official academic circulars
 const STRICT_ACADEMIC_REGEX =
-  /\b(cie\b|cie-?\s*[123]|see\s+(?:exam|examination|timetable|schedule|result|results|seating)|seating\s+arrangement|exam\s+(?:seating|schedule|timetable|hall|centre|center|notification|circular|form|registration|result|results)|examination\s+(?:schedule|timetable|circular|notification|seating)|hall\s+ticket|revaluation|makeup\s+exam|make-?up\s+exam|supplementary\s+exam|syllabus|coursework|course\s+(?:registration|plan|material|outline|handout|drop|add)|google\s+classroom|new\s+(?:assignment|material|announcement)\s*:|matlab\s+grader|mathworks\s+grader|\bel\s+(?:review|reviews|phase|phases|evaluation|team|teams|project|projects|presentation|submission|rubric|topic|report)\b|experiential[\s-]+learning|project\s+(?:review|evaluation|submission|viva)|mini-?project\s+(?:review|viva)|lab\s+(?:manual|exam|test|internal|schedule|record|observation|viva)|internal\s+assessment|time\s*table|class\s+schedule|academic\s+(?:calendar|circular|schedule|council|regulation|notice|dean)|office\s+of\s+(?:dean\s+academics|controller\s+of\s+examinations|coe\b)|commencement\s+of\s+(?:classes|semester)|odd\s+semester|even\s+semester|attendance\s+(?:shortage|detention|list|update)|assignment\s+(?:due|submission|deadline|posted)|quiz\s+(?:schedule|link|marks)|marks\s+(?:sheet|list|published|uploaded)|grade\s+(?:card|sheet)|cgpa|sgpa|vtu\s+circular|working\s+saturday|class\s+(?:rescheduled|cancelled|postponed|timings)|lecture\s+(?:notes|slides)|semester\s+end\s+exam|backlog\s+exam)\b/i;
+  /\b(cie\b|cie-?\s*[123]|see\s+(?:exam|examination|timetable|schedule|result|results|seating)|seating\s+arrangement|exam\s+(?:seating|schedule|timetable|hall|centre|center|notification|circular|form|registration|result|results)|examination\s+(?:schedule|timetable|circular|notification|seating)|hall\s+ticket|revaluation|makeup\s+exam|make-?up\s+exam|supplementary\s+exam|syllabus|coursework|course\s+(?:registration|plan|material|outline|handout|drop|add)|google\s+classroom|new\s+(?:assignment|material|announcement)\s*:|matlab\s+grader|mathworks\s+grader|\bel\s+(?:review|reviews|phase|phases|evaluation|team|teams|project|projects|presentation|submission|rubric|topic|report)\b|experiential[\s-]+learning|experential[\s-]+learning|experimental[\s-]+learning|project\s+(?:review|evaluation|submission|viva)|mini-?project\s+(?:review|viva)|lab\s+(?:manual|exam|test|internal|schedule|record|observation|viva)|internal\s+assessment|time\s*table|class\s+schedule|academic\s+(?:calendar|circular|schedule|council|regulation|notice|dean)|office\s+of\s+(?:dean\s+academics|controller\s+of\s+examinations|coe\b)|commencement\s+of\s+(?:classes|semester)|odd\s+semester|even\s+semester|attendance\s+(?:shortage|detention|list|update)|assignment\s+(?:due|submission|deadline|posted)|quiz\s+(?:schedule|link|marks)|marks\s+(?:sheet|list|published|uploaded)|grade\s+(?:card|sheet)|cgpa|sgpa|vtu\s+circular|working\s+saturday|class\s+(?:rescheduled|cancelled|postponed|timings)|lecture\s+(?:notes|slides)|semester\s+end\s+exam|backlog\s+exam)\b/i;
 
 export function hasStrongVolunteeringSignal(
   subject?: string,
@@ -1199,23 +1200,23 @@ export function hasExperientialLearningSignal(input: {
   const combined = decodeHtmlEntities(
     `${input.fromName || ''} ${cleanSubject} ${input.snippet || ''} ${(
       input.bodyText || ''
-    ).slice(0, 1500)}`
+    ).slice(0, 4000)}`
   );
 
   if (EXPERIENTIAL_LEARNING_PHRASE_REGEX.test(combined)) {
     return true;
   }
 
-  // Case-sensitive standalone "EL" / "E.L." anywhere in subject, snippet, or body
+  // Case-sensitive standalone "EL" / "E.L." / "E L" / "EL1-4" anywhere in subject, snippet, or body
   if (EXPERIENTIAL_LEARNING_UPPER_EL_REGEX.test(combined)) {
     return true;
   }
 
-  // Case-insensitive standalone "el" in subject or from RVCE institutional mail
+  // Case-insensitive standalone "el" in subject, or anywhere from RVCE / important faculty / institutional senders
   const fromAddr = extractEmailAddress(input.fromEmail || '');
   if (
     EXPERIENTIAL_LEARNING_SUBJECT_EL_REGEX.test(cleanSubject) ||
-    (isOfficialInstitutionalOrGovEmail(fromAddr) &&
+    ((isOfficialInstitutionalOrGovEmail(fromAddr) || isImportantRvceSender(input)) &&
       EXPERIENTIAL_LEARNING_SUBJECT_EL_REGEX.test(combined))
   ) {
     return true;
@@ -1529,7 +1530,18 @@ export function matchImportantRvceSenderDeterministically(
   };
   const combinedCleaned = `${cleanSubject} ${cleanSnippet} ${cleanBody}`.trim();
 
-  // 1. Surveys
+  const elInput = { ...cleanedInput, fromEmail: msg.fromEmail };
+
+  // 1. EXPERIENTIAL LEARNING (EL) -> STRICTLY Academic (absolute highest priority)
+  if (academicRule && hasExperientialLearningSignal(elInput)) {
+    return {
+      categoryId: academicRule.id,
+      rule: academicRule,
+      matchedEntry: 'Experiential Learning (EL)',
+    };
+  }
+
+  // 2. Surveys
   if (surveysRule && hasSurveySignal(cleanedInput)) {
     return {
       categoryId: surveysRule.id,
@@ -1538,7 +1550,7 @@ export function matchImportantRvceSenderDeterministically(
     };
   }
 
-  // 2. Volunteering
+  // 3. Volunteering
   if (volunteeringRule && hasStrongVolunteeringSignal(cleanSubject, cleanSnippet, cleanBody)) {
     return {
       categoryId: volunteeringRule.id,
@@ -1547,11 +1559,8 @@ export function matchImportantRvceSenderDeterministically(
     };
   }
 
-  // 3. Academic (Experiential Learning / CIE / SEE / exams / coursework / academic circulars)
-  if (
-    academicRule &&
-    (hasExperientialLearningSignal(cleanedInput) || hasStrictAcademicSignal(cleanedInput))
-  ) {
+  // 4. Academic (CIE / SEE / exams / coursework / academic circulars)
+  if (academicRule && hasStrictAcademicSignal(elInput)) {
     return {
       categoryId: academicRule.id,
       rule: academicRule,
@@ -1654,6 +1663,15 @@ export function matchMessageDeterministically(
     };
   }
 
+  // 1.2. EXPERIENTIAL LEARNING (EL) OVERRIDE -> STRICTLY Academic (absolute highest priority over General, Clubs, Surveys, Volunteering & Spam)
+  if (academicRule && hasExperientialLearningSignal(msg)) {
+    return {
+      categoryId: academicRule.id,
+      rule: academicRule,
+      matchedEntry: 'Experiential Learning (EL)',
+    };
+  }
+
   // 1.5. Important RVCE Leadership, Faculty, Admin & Sports Senders (incl. Dr. B M Sagar):
   // NEVER classify as Spam; strictly inspect signature-stripped body for Academic / Extra Activities->General / Genuine Clubs.
   if (isImportantRvceSender(msg)) {
@@ -1697,26 +1715,11 @@ export function matchMessageDeterministically(
     }
   }
 
-  // 4.5. EXPERIENTIAL LEARNING (EL) -> Academic (strictly overrides General)
-  if (academicRule && hasExperientialLearningSignal(msg)) {
-    return {
-      categoryId: academicRule.id,
-      rule: academicRule,
-      matchedEntry: 'Experiential Learning (EL)',
-    };
-  }
+  const isTrustedSite = isOfficialPopularWebsiteEmail(fromAddr);
+  const isOfficialInstOrGov = isOfficialInstitutionalOrGovEmail(fromAddr);
 
-  // 5. SPORTS, CULTURAL & FEST MAILS -> General Inbox (NEVER Academic)
-  if (hasSportsCulturalFestSignal(msg)) {
-    return {
-      categoryId: 'general',
-      rule: null,
-      matchedEntry: 'sports / cultural / fest mail',
-    };
-  }
-
-  // 6. PROMOTIONAL BLASTS (Lenovo, Unlox, Corizo) & SPAM
-  if (spamRule) {
+  // 5. KNOWN PROMOTIONAL SPAM BRANDS (Lenovo, Unlox, Corizo) -> Spam (never affects RVCE/institutional senders)
+  if (spamRule && !isOfficialInstOrGov) {
     if (fromAddr) {
       const m = matchAddressAgainstRule(fromAddr, spamRule, false);
       if (m) return { categoryId: spamRule.id, rule: spamRule, matchedEntry: m };
@@ -1731,11 +1734,20 @@ export function matchMessageDeterministically(
         matchedEntry: 'promotional marketing blast',
       };
     }
+  }
 
-    const isTrustedSite = isOfficialPopularWebsiteEmail(fromAddr);
-    const isOfficialInstOrGov = isOfficialInstitutionalOrGovEmail(fromAddr);
+  // 5.5. SPORTS, HACKATHONS, WALKATHONS, IDEATHONS, CULTURAL & FEST MAILS -> General Inbox (NEVER Academic)
+  if (hasSportsCulturalFestSignal(msg)) {
+    return {
+      categoryId: 'general',
+      rule: null,
+      matchedEntry: 'sports / hackathon / cultural / extra activity',
+    };
+  }
 
-    if (msg.labelIds?.includes('SPAM') && !isTrustedSite) {
+  // 6. SPAM (fake internships, rewards/lotteries, scams, Gmail SPAM — NEVER affects RVCE staff, @rvce.edu.in/@rvei.edu.in, or trusted popular websites)
+  if (spamRule) {
+    if (msg.labelIds?.includes('SPAM') && !isTrustedSite && !isOfficialInstOrGov) {
       return { categoryId: spamRule.id, rule: spamRule, matchedEntry: 'Gmail SPAM label' };
     }
 
