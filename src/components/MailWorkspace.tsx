@@ -713,9 +713,29 @@ export const MailWorkspace: React.FC<MailWorkspaceProps> = ({
                       Unread
                     </button>
                   </div>
-                  <span className="text-xs font-mono tabular-nums text-slate-500">
-                    {filteredMessages.length} messages
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono tabular-nums text-slate-500">
+                      {filteredMessages.length} messages
+                    </span>
+                    {syncProgress.hasMore && (
+                      <button
+                        type="button"
+                        onClick={onLoadOlderMail}
+                        disabled={isLoadingOlder || isFetchingMail}
+                        title="Fetch the next 60 older emails from Gmail"
+                        className="h-7 px-2.5 text-xs font-semibold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                      >
+                        {isLoadingOlder ? (
+                          <>
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                            <span>Loading...</span>
+                          </>
+                        ) : (
+                          <span>Load More</span>
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </>
               )}
             </div>
@@ -764,14 +784,32 @@ export const MailWorkspace: React.FC<MailWorkspaceProps> = ({
                       : 'No messages currently match this mailbox or search filter.'}
                   </p>
                   {activeFolder !== 'trash' && (
-                    <div className="pt-2 flex items-center justify-center">
+                    <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
                       <button
                         type="button"
                         onClick={onSyncInbox}
-                        className="px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg cursor-pointer"
+                        disabled={isFetchingMail || isLoadingOlder}
+                        className="px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg cursor-pointer disabled:opacity-60"
                       >
                         Sync Inbox
                       </button>
+                      {syncProgress.hasMore && (
+                        <button
+                          type="button"
+                          onClick={onLoadOlderMail}
+                          disabled={isLoadingOlder || isFetchingMail}
+                          className="px-3.5 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                        >
+                          {isLoadingOlder ? (
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              <span>Loading...</span>
+                            </>
+                          ) : (
+                            <span>Load More (+60)</span>
+                          )}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -883,22 +921,22 @@ export const MailWorkspace: React.FC<MailWorkspaceProps> = ({
                     </div>
                   )}
 
-                  {/* Subtle Load Older Mail button at the bottom of the email list */}
+                  {/* Load More (+60) button at the bottom of the email list */}
                   {activeFolder !== 'trash' && syncProgress.hasMore && (
-                    <div className="p-3.5 text-center bg-slate-50/50">
+                    <div className="p-4 text-center bg-slate-50/70">
                       <button
                         type="button"
                         onClick={onLoadOlderMail}
                         disabled={isLoadingOlder || isFetchingMail}
-                        className="px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                        className="px-4 py-2 text-xs font-semibold text-blue-700 hover:text-blue-900 bg-white border border-blue-200 hover:bg-blue-50 rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
                       >
                         {isLoadingOlder ? (
                           <>
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Loading older mail...</span>
+                            <span>Loading next 60 emails...</span>
                           </>
                         ) : (
-                          <span>Load Older Mail</span>
+                          <span>Load More (+60 older emails)</span>
                         )}
                       </button>
                     </div>

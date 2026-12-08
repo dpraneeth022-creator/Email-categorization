@@ -146,6 +146,20 @@ function getLatestMessageEpochSeconds(list: MailMessage[]): number | null {
   return Math.max(0, Math.floor(latestMs / 1000) - 60);
 }
 
+function getOldestMessageEpochSeconds(list: MailMessage[]): number | null {
+  let oldestMs = Number.POSITIVE_INFINITY;
+  for (const msg of list) {
+    if (msg.labelIds?.includes('TRASH')) continue;
+    const ms = Date.parse(msg.dateIso);
+    if (Number.isFinite(ms) && ms > 0 && ms < oldestMs) {
+      oldestMs = ms;
+    }
+  }
+  if (!Number.isFinite(oldestMs)) return null;
+  // +1s buffer so messages sharing the same second aren't missed; excludeIds prevents duplicates
+  return Math.floor(oldestMs / 1000) + 1;
+}
+
 function triggerBlobDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -209,6 +223,7 @@ export default function App() {
   const syncRunIdRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
   const nextPageTokenRef = useRef<string | null>(null);
+  const exhaustedOlderMailRef = useRef<boolean>(false);
   const totalEstimateRef = useRef<number | null>(null);
   const latestTimestampRef = useRef<number | null>(null);
   const elMigratedRef = useRef<boolean>(false);
@@ -653,14 +668,16 @@ export default function App() {
       }
 
       hydratedAccountRef.current = connected.email.toLowerCase();
+      exhaustedOlderMailRef.current = false;
       messagesRef.current = deduped;
       setMessages(deduped);
+      const nonTrashHydratedCount = deduped.filter((m) => !m.labelIds?.includes('TRASH')).length;
       setSyncProgress({
         isRunning: false,
         fetchedCount: deduped.length,
         classifiedCount: deduped.filter((m) => Boolean(m.classification?.categoryId)).length,
         totalEstimate: totalEstimateRef.current,
-        hasMore: Boolean(nextPageTokenRef.current),
+        hasMore: Boolean(nextPageTokenRef.current) || nonTrashHydratedCount >= 30,
         phaseLabel: '',
       });
 
@@ -700,6 +717,7 @@ export default function App() {
         pageToken?: string;
         excludeIds: string[];
         afterTimestamp?: number;
+        beforeTimestamp?: number;
         labelId?: string;
       },
       runId: number
@@ -890,17 +908,23 @@ export default function App() {
         setNeedsMailActionScopeReauth(!hasFullMailActionScopes(connected.email));
 
         if (isLoadOlder) {
-          const pageToken = nextPageTokenRef.current;
-          if (!pageToken) {
+          const pageToken = nextPageTokenRef.current || undefined;
+          const beforeTimestamp = pageToken
+            ? undefined
+            : getOldestMessageEpochSeconds(messagesRef.current) ?? undefined;
+
+          if (!pageToken && !beforeTimestamp) {
+            exhaustedOlderMailRef.current = true;
             setSyncProgress((prev) => ({ ...prev, hasMore: false, isRunning: false }));
             return true;
           }
 
-          const page = await requestGmailSyncPageWithBackoff(
+          let page = await requestGmailSyncPageWithBackoff(
             accessToken,
             {
               maxResults: 60,
               pageToken,
+              beforeTimestamp,
               excludeIds: Array.from(cachedIds),
             },
             runId
@@ -908,6 +932,27 @@ export default function App() {
 
           if (syncRunIdRef.current !== runId) return false;
           if (page.tokenExpired) return false;
+
+          // If a saved pageToken returned nothing new, try one clean beforeTimestamp fallback
+          let freshMessages = page.messages.filter((m) => !cachedIds.has(m.id));
+          if (pageToken && freshMessages.length === 0 && !page.nextPageToken && !page.rateLimited) {
+            const fallbackBefore = getOldestMessageEpochSeconds(messagesRef.current) ?? undefined;
+            if (fallbackBefore) {
+              const fallbackPage = await requestGmailSyncPageWithBackoff(
+                accessToken,
+                {
+                  maxResults: 60,
+                  beforeTimestamp: fallbackBefore,
+                  excludeIds: Array.from(cachedIds),
+                },
+                runId
+              );
+              if (syncRunIdRef.current !== runId) return false;
+              if (fallbackPage.tokenExpired) return false;
+              page = fallbackPage;
+              freshMessages = page.messages.filter((m) => !cachedIds.has(m.id));
+            }
+          }
 
           nextPageTokenRef.current = page.nextPageToken;
           if (page.resultSizeEstimate > 0) {
@@ -917,8 +962,8 @@ export default function App() {
             );
           }
 
-          const freshMessages = page.messages.filter((m) => !cachedIds.has(m.id));
           if (freshMessages.length > 0) {
+            exhaustedOlderMailRef.current = false;
             const merged = deduplicateAndSortMessages([...messagesRef.current, ...freshMessages]);
             messagesRef.current = merged;
             setMessages(merged);
@@ -929,6 +974,10 @@ export default function App() {
               tokenOverride: accessToken,
               forceReclassify: false,
             });
+            showToast(`Loaded ${freshMessages.length} older emails`);
+          } else if (!page.nextPageToken && !page.rateLimited) {
+            exhaustedOlderMailRef.current = true;
+            showToast('All older emails are already loaded');
           }
 
           const now = Date.now();
@@ -950,13 +999,16 @@ export default function App() {
           });
           updatePersistedLastSync(now);
 
+          const hasMoreOlder =
+            !exhaustedOlderMailRef.current &&
+            (Boolean(nextPageTokenRef.current) || freshMessages.length > 0);
           setSyncProgress({
             isRunning: false,
             fetchedCount: messagesRef.current.length,
             classifiedCount: messagesRef.current.filter((m) => Boolean(m.classification?.categoryId))
               .length,
             totalEstimate: totalEstimateRef.current,
-            hasMore: Boolean(nextPageTokenRef.current),
+            hasMore: hasMoreOlder,
             phaseLabel: '',
           });
 
@@ -1106,13 +1158,18 @@ export default function App() {
         });
         updatePersistedLastSync(now);
 
+        const nonTrashTotal = messagesRef.current.filter((m) => !m.labelIds?.includes('TRASH')).length;
+        const canLoadMoreOlder =
+          !exhaustedOlderMailRef.current &&
+          (Boolean(nextPageTokenRef.current) || nonTrashTotal >= 30);
+
         setSyncProgress({
           isRunning: false,
           fetchedCount: messagesRef.current.length,
           classifiedCount: messagesRef.current.filter((m) => Boolean(m.classification?.categoryId))
             .length,
           totalEstimate: totalEstimateRef.current,
-          hasMore: Boolean(nextPageTokenRef.current),
+          hasMore: canLoadMoreOlder,
           phaseLabel: '',
         });
 
@@ -1126,10 +1183,15 @@ export default function App() {
         if (syncRunIdRef.current === runId) {
           setIsFetchingMail(false);
           setIsLoadingOlder(false);
+          const nonTrashFinal = messagesRef.current.filter(
+            (m) => !m.labelIds?.includes('TRASH')
+          ).length;
           setSyncProgress((prev) => ({
             ...prev,
             isRunning: false,
-            hasMore: Boolean(nextPageTokenRef.current),
+            hasMore:
+              !exhaustedOlderMailRef.current &&
+              (Boolean(nextPageTokenRef.current) || nonTrashFinal >= 30),
           }));
         }
       }
@@ -1896,6 +1958,7 @@ export default function App() {
   const handleSignOut = async () => {
     syncRunIdRef.current += 1;
     nextPageTokenRef.current = null;
+    exhaustedOlderMailRef.current = false;
     totalEstimateRef.current = null;
     latestTimestampRef.current = null;
     hydratedAccountRef.current = null;

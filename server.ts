@@ -988,7 +988,7 @@ export function createApiApp(): express.Express {
     }
   };
 
-  // Primary metadata-first incremental sync endpoint (supports afterTimestamp, labelId e.g. TRASH, and large excludeIds arrays)
+  // Primary metadata-first incremental sync endpoint (supports afterTimestamp, beforeTimestamp, labelId e.g. TRASH, and large excludeIds arrays)
   app.post('/api/gmail/sync', async (req, res) => {
     const body = (req.body || {}) as {
       maxResults?: number;
@@ -996,6 +996,7 @@ export function createApiApp(): express.Express {
       pageToken?: string;
       excludeIds?: string[];
       afterTimestamp?: number;
+      beforeTimestamp?: number;
       labelId?: string;
     };
     const maxResults = Math.min(100, Math.max(5, Number(body.maxResults) || 60));
@@ -1010,14 +1011,24 @@ export function createApiApp(): express.Express {
       body.afterTimestamp > 0
         ? Math.floor(body.afterTimestamp)
         : null;
+    const beforeTs =
+      typeof body.beforeTimestamp === 'number' &&
+      Number.isFinite(body.beforeTimestamp) &&
+      body.beforeTimestamp > 0
+        ? Math.floor(body.beforeTimestamp)
+        : null;
     const query = rawQuery
       ? rawQuery
       : labelId
       ? afterTs
         ? `after:${afterTs}`
+        : beforeTs
+        ? `before:${beforeTs}`
         : ''
       : afterTs
       ? `-in:trash after:${afterTs}`
+      : beforeTs
+      ? `-in:trash before:${beforeTs}`
       : '-in:trash';
     const pageToken = typeof body.pageToken === 'string' ? body.pageToken.trim() : '';
     const excludeIds = new Set<string>(
