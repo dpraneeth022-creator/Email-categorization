@@ -286,13 +286,18 @@ function getAiClient(): GoogleGenAI {
 }
 
 function getAppBaseUrl(req?: express.Request): string {
-  const raw = process.env.APP_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim();
+  const raw =
+    process.env.APP_URL?.trim() ||
+    process.env.RENDER_EXTERNAL_URL?.trim() ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_URL?.trim();
   if (raw && raw !== 'MY_APP_URL') {
-    return raw.replace(/\/+$/, '');
+    const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    return withProtocol.replace(/\/+$/, '');
   }
-  const host = req?.get('host');
+  const host = req?.get('x-forwarded-host') || req?.get('host');
   if (host) {
-    const proto = req?.protocol || 'https';
+    const proto = req?.get('x-forwarded-proto') || req?.protocol || 'https';
     return `${proto}://${host}`.replace(/\/+$/, '');
   }
   return `http://localhost:${PORT}`;
@@ -717,7 +722,7 @@ function checkCampusAiRateLimit(email: string): boolean {
   return true;
 }
 
-async function createServer() {
+export function createApiApp(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
   app.use((_req, res, next) => {
@@ -2509,6 +2514,13 @@ If the user is creating a NEW mailbox (e.g. "PLACEMENT MAILS", "CLUBS & EVENTS",
     }
   });
 
+  return app;
+}
+
+export const app = createApiApp();
+export default app;
+
+async function startStandaloneServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -2537,7 +2549,9 @@ If the user is creating a NEW mailbox (e.g. "PLACEMENT MAILS", "CLUBS & EVENTS",
   });
 }
 
-createServer().catch((err) => {
-  console.error('Fatal server startup error:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startStandaloneServer().catch((err) => {
+    console.error('Fatal server startup error:', err);
+    process.exit(1);
+  });
+}
