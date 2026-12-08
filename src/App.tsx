@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthLanding } from './components/AuthLanding';
 import type { ComposeDraftPayload } from './components/ComposeModal';
 import { MailWorkspace } from './components/MailWorkspace';
+import { SplashScreen } from './components/SplashScreen';
 import {
   checkGoogleRedirectResult,
   getGmailAccessToken,
@@ -35,6 +36,7 @@ import {
   classifyMessageLocallyFallback,
   decodeHtmlEntities,
   hasExperientialLearningSignal,
+  isImportantRvceSender,
   matchMessageDeterministically,
 } from './shared/classifierRules';
 import type {
@@ -156,6 +158,8 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
+
   // Synchronously restore "Keep me signed in" campus session so reopening Chrome opens immediately
   const initialSessionRef = useRef(loadPersistedSession());
 
@@ -506,24 +510,51 @@ export default function App() {
         totalEstimateRef.current = meta.totalEstimate;
       }
 
-      // One-time migration: move existing cached Experiential Learning emails from General -> Academic
-      if (!meta?.elToAcademicMigrated && deduped.length > 0) {
+      // One-time migrations on cached emails (EL -> Academic, and important RVCE senders body-based routing)
+      const needsElMigration = !meta?.elToAcademicMigrated && deduped.length > 0;
+      const needsImportantRvceMigration =
+        (!meta?.bmSagarMigrated || !meta?.importantRvceSendersMigrated) && deduped.length > 0;
+
+      if (needsElMigration || needsImportantRvceMigration) {
         const migratedUpdates: MailMessage[] = [];
         deduped = deduped.map((msg) => {
-          const currentCat = msg.classification?.categoryId || 'general';
-          if (currentCat === 'general' && hasExperientialLearningSignal(msg)) {
-            const updated: MailMessage = {
-              ...msg,
-              classification: {
-                categoryId: 'academic',
-                confidence: 1.0,
-                matchedBy: 'directory',
-                reason: 'Experiential Learning (EL) routed to Academic.',
-              },
-            };
-            migratedUpdates.push(updated);
-            return updated;
+          // 1. Important RVCE senders migration (re-checks body & guarantees never Spam; preserves manual moves)
+          if (
+            needsImportantRvceMigration &&
+            isImportantRvceSender(msg) &&
+            msg.classification?.matchedBy !== 'user_feedback'
+          ) {
+            const nextCls = classifyMessageLocallyFallback(
+              msg,
+              rulesRef.current,
+              feedbackRef.current
+            );
+            if (nextCls.categoryId !== msg.classification?.categoryId) {
+              const updated: MailMessage = { ...msg, classification: nextCls };
+              migratedUpdates.push(updated);
+              return updated;
+            }
+            return msg;
           }
+
+          // 2. Experiential Learning (EL) migration (General -> Academic)
+          if (needsElMigration) {
+            const currentCat = msg.classification?.categoryId || 'general';
+            if (currentCat === 'general' && hasExperientialLearningSignal(msg)) {
+              const updated: MailMessage = {
+                ...msg,
+                classification: {
+                  categoryId: 'academic',
+                  confidence: 1.0,
+                  matchedBy: 'directory',
+                  reason: 'Experiential Learning (EL) routed to Academic.',
+                },
+              };
+              migratedUpdates.push(updated);
+              return updated;
+            }
+          }
+
           return msg;
         });
 
@@ -543,6 +574,8 @@ export default function App() {
           lastSyncedAt: meta?.lastSyncedAt || Date.now(),
           latestMessageTimestamp: latestSec,
           elToAcademicMigrated: true,
+          bmSagarMigrated: true,
+          importantRvceSendersMigrated: true,
         });
       } else {
         elMigratedRef.current = Boolean(meta?.elToAcademicMigrated);
@@ -832,6 +865,8 @@ export default function App() {
             lastSyncedAt: now,
             latestMessageTimestamp: latestTimestampRef.current,
             elToAcademicMigrated: true,
+            bmSagarMigrated: true,
+            importantRvceSendersMigrated: true,
           });
           updatePersistedLastSync(now);
 
@@ -983,6 +1018,8 @@ export default function App() {
           lastSyncedAt: now,
           latestMessageTimestamp: latestTimestampRef.current,
           elToAcademicMigrated: true,
+          bmSagarMigrated: true,
+          importantRvceSendersMigrated: true,
         });
         updatePersistedLastSync(now);
 
@@ -1494,13 +1531,28 @@ export default function App() {
         };
 
         const latestBase = messagesRef.current.find((m) => m.id === message.id) || message;
-        const hydrated: MailMessage = {
+        let hydrated: MailMessage = {
           ...latestBase,
           bodyText: data.bodyText ?? latestBase.bodyText,
           bodyHtml: data.bodyHtml,
           attachments: data.attachments,
           fullBodyLoaded: true,
         };
+
+        // For important RVCE senders, re-verify category using the newly loaded full body (unless manually moved)
+        if (
+          isImportantRvceSender(hydrated) &&
+          hydrated.classification?.matchedBy !== 'user_feedback'
+        ) {
+          const fullBodyCls = classifyMessageLocallyFallback(
+            hydrated,
+            rulesRef.current,
+            feedbackRef.current
+          );
+          if (fullBodyCls.categoryId !== hydrated.classification?.categoryId) {
+            hydrated = { ...hydrated, classification: fullBodyCls };
+          }
+        }
 
         setMessages((prev) => prev.map((m) => (m.id === message.id ? hydrated : m)));
 
@@ -1850,53 +1902,54 @@ export default function App() {
     []
   );
 
-  if (!account) {
-    return (
-      <AuthLanding
-        isLoggingIn={isLoggingIn}
-        authError={authError}
-        onGoogleLogin={(forceConsent, keepChoice) => {
-          void handleGoogleLogin(forceConsent, keepChoice);
-        }}
-      />
-    );
-  }
-
   return (
-    <MailWorkspace
-      account={account}
-      messages={messages}
-      rules={rules}
-      isFetchingMail={isFetchingMail}
-      isLoadingOlder={isLoadingOlder}
-      isClassifying={isClassifying}
-      syncProgress={syncProgress}
-      loadingFullMessageId={loadingFullMessageId}
-      reclassifyingMessageId={reclassifyingMessageId}
-      busyActionMessageId={busyActionMessageId}
-      isEmptyingTrash={isEmptyingTrash}
-      needsGmailReconnect={needsGmailReconnect}
-      needsMailActionScopeReauth={needsMailActionScopeReauth}
-      statusMessage={statusMessage}
-      errorMessage={workspaceError}
-      toastMessage={toastMessage}
-      onDismissToast={() => setToastMessage(null)}
-      onSyncInbox={() => syncInbox(account, { interactiveAuth: true })}
-      onStopSync={handleStopSync}
-      onLoadOlderMail={() => syncInbox(account, { loadOlderOnly: true, interactiveAuth: true })}
-      onReconnectGmail={handleReconnectGmail}
-      onReauthorizeGmail={() => handleGoogleLogin(true, keepSignedIn)}
-      onSignOut={handleSignOut}
-      onToggleReadState={handleToggleReadState}
-      onDownloadAttachment={handleDownloadAttachment}
-      onEnsureFullMessage={handleEnsureFullMessage}
-      onManualReclassifyMessage={handleManualReclassifyMessage}
-      onManualMoveMessage={handleManualMoveMessage}
-      onSendEmail={handleSendEmail}
-      onTrashMessage={handleTrashMessage}
-      onRestoreMessage={handleRestoreMessage}
-      onDeleteForeverMessage={handleDeleteForeverMessage}
-      onEmptyTrash={handleEmptyTrash}
-    />
+    <>
+      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+      {!account ? (
+        <AuthLanding
+          isLoggingIn={isLoggingIn}
+          authError={authError}
+          onGoogleLogin={(forceConsent, keepChoice) => {
+            void handleGoogleLogin(forceConsent, keepChoice);
+          }}
+        />
+      ) : (
+        <MailWorkspace
+          account={account}
+          messages={messages}
+          rules={rules}
+          isFetchingMail={isFetchingMail}
+          isLoadingOlder={isLoadingOlder}
+          isClassifying={isClassifying}
+          syncProgress={syncProgress}
+          loadingFullMessageId={loadingFullMessageId}
+          reclassifyingMessageId={reclassifyingMessageId}
+          busyActionMessageId={busyActionMessageId}
+          isEmptyingTrash={isEmptyingTrash}
+          needsGmailReconnect={needsGmailReconnect}
+          needsMailActionScopeReauth={needsMailActionScopeReauth}
+          statusMessage={statusMessage}
+          errorMessage={workspaceError}
+          toastMessage={toastMessage}
+          onDismissToast={() => setToastMessage(null)}
+          onSyncInbox={() => syncInbox(account, { interactiveAuth: true })}
+          onStopSync={handleStopSync}
+          onLoadOlderMail={() => syncInbox(account, { loadOlderOnly: true, interactiveAuth: true })}
+          onReconnectGmail={handleReconnectGmail}
+          onReauthorizeGmail={() => handleGoogleLogin(true, keepSignedIn)}
+          onSignOut={handleSignOut}
+          onToggleReadState={handleToggleReadState}
+          onDownloadAttachment={handleDownloadAttachment}
+          onEnsureFullMessage={handleEnsureFullMessage}
+          onManualReclassifyMessage={handleManualReclassifyMessage}
+          onManualMoveMessage={handleManualMoveMessage}
+          onSendEmail={handleSendEmail}
+          onTrashMessage={handleTrashMessage}
+          onRestoreMessage={handleRestoreMessage}
+          onDeleteForeverMessage={handleDeleteForeverMessage}
+          onEmptyTrash={handleEmptyTrash}
+        />
+      )}
+    </>
   );
 }

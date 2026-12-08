@@ -130,3 +130,263 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Nexa MAIL Starting Splash Page */
+.nexamail-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(ellipse at 50% 45%, #0e1a28 0%, #070d15 58%, #04080e 100%);
+  color: #ffffff;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+.nexamail-splash--exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nexamail-splash-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.nexamail-splash-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 42%, rgba(3, 6, 11, 0.72) 100%);
+}
+
+.nexamail-splash-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.nexamail-splash-card {
+  padding: 26px 54px;
+  border-radius: 14px;
+  background: rgba(9, 19, 32, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(48, 145, 224, 0.42);
+  box-shadow:
+    0 0 38px rgba(24, 124, 214, 0.16),
+    inset 0 0 22px rgba(24, 124, 214, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  user-select: none;
+}
+
+.nexamail-splash-nexa {
+  font-size: clamp(2.3rem, 4.3vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f4f8fc;
+  line-height: 1;
+}
+
+.nexamail-splash-mail {
+  font-size: clamp(2.3rem, 4.3vw, 3.4rem);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: #49b6ff;
+  text-shadow: 0 0 18px rgba(73, 182, 255, 0.35);
+  line-height: 1;
+}
+
+.nexamail-splash-skip {
+  position: fixed;
+  right: 26px;
+  bottom: 22px;
+  z-index: 4;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(11, 20, 33, 0.82);
+  border: 1px solid rgba(84, 138, 192, 0.35);
+  color: #dce9f7;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: all 0.2s ease;
+}
+
+.nexamail-splash-skip:hover {
+  background: rgba(20, 36, 58, 0.95);
+  border-color: rgba(73, 182, 255, 0.7);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(73, 182, 255, 0.22);
+}
+
+/* NexaMAIL Dark Constellation Sign-In Page */
+.nexamail-auth-stage {
+  position: relative;
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: radial-gradient(circle at 50% 45%, #0b2234 0%, #07131d 65%, #040b12 100%);
+  color: #ffffff;
+}
+
+.nexamail-auth-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.nexamail-auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 36px;
+  border-radius: 16px;
+  background: rgba(8, 22, 35, 0.85);
+  border: 1px solid rgba(120, 180, 220, 0.16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+}
+
+.nexamail-auth-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(20, 56, 84, 0.65);
+  border: 1px solid rgba(72, 148, 204, 0.25);
+  color: #6ab7f5;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.nexamail-auth-title {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+.nexamail-auth-subtitle {
+  font-size: 14px;
+  color: #9cb3c9;
+  margin-bottom: 28px;
+}
+
+.nexamail-auth-domain {
+  color: #56b2ff;
+  font-weight: 500;
+}
+
+.nexamail-auth-google-btn {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.nexamail-auth-google-btn:hover:not(:disabled) {
+  background-color: #f3f6f9;
+  transform: translateY(-1px);
+}
+
+.nexamail-auth-google-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.nexamail-auth-google-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.nexamail-auth-keep-label {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #9cb3c9;
+  user-select: none;
+  cursor: pointer;
+}
+
+.nexamail-auth-error {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(127, 29, 29, 0.42);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.nexamail-auth-info-badge {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(15, 32, 48, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}

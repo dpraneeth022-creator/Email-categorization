@@ -14,6 +14,8 @@ export interface CachedMailboxMeta {
   lastSyncedAt: number;
   latestMessageTimestamp?: number | null;
   elToAcademicMigrated?: boolean;
+  bmSagarMigrated?: boolean;
+  importantRvceSendersMigrated?: boolean;
 }
 
 interface StoredMessageRecord {

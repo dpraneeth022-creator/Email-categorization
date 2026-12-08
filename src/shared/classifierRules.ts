@@ -379,10 +379,291 @@ export const RVCE_ACADEMIC_SENDERS: string[] = Array.from(
     'hemanthkumarb@rvce.edu.in',
     'kirthigam@rvce.edu.in',
     'vyshnavid@rvce.edu.in',
+    'rv@rvei.edu.in',
+    'anjaneyag@rvce.edu.in',
+    'dirped@rvce.edu.in',
+    'sports@rvce.edu.in',
     'mail.grader.mathworks.com',
     'ctto.firstyear@rvce.edu.in',
   ])
 );
+
+/**
+ * Complete directory of important RVCE leadership, faculty, administration, and sports senders.
+ * Emails from these senders are NEVER classified as Spam, and are routed strictly by inspecting
+ * their signature-stripped subject & body (Academic / Extra Activities -> General / Genuine Clubs).
+ */
+export const IMPORTANT_RVCE_SENDERS: ReadonlySet<string> = new Set([
+  ...RVCE_ACADEMIC_SENDERS,
+  'principal@rvce.edu.in',
+  'viceprincipal@rvce.edu.in',
+  'dean.academics@rvce.edu.in',
+  'dean.studentaffairs@rvce.edu.in',
+  'rv@rvei.edu.in',
+  'ramakanthkp@rvce.edu.in',
+  'shantharangaswamy@rvce.edu.in',
+  'krishnappahk@rvce.edu.in',
+  'vinayvhegde@rvce.edu.in',
+  'sowmyaranicn@rvce.edu.in',
+  'hemavathyr@rvce.edu.in',
+  'badarinath.kb@rvce.edu.in',
+  'azranasreen@rvce.edu.in',
+  'suchilaad@rvce.edu.in',
+  'chethanamurthy@rvce.edu.in',
+  'pratibad@rvce.edu.in',
+  'praveenat@rvce.edu.in',
+  'mohana@rvce.edu.in',
+  'prapullasb@rvce.edu.in',
+  'veenagadad@rvce.edu.in',
+  'sneham@rvce.edu.in',
+  'smritis@rvce.edu.in',
+  'anithasandeep@rvce.edu.in',
+  'manonmanis@rvce.edu.in',
+  'deepikadash@rvce.edu.in',
+  'apoorvaukc@rvce.edu.in',
+  'rajatha@rvce.edu.in',
+  'savitrikulkarni@rvce.edu.in',
+  'ksunilkumar@rvce.edu.in',
+  'mekhalap@rvce.edu.in',
+  'saraswathigd@rvce.edu.in',
+  'sahanads@rvce.edu.in',
+  'sanjanaro@rvce.edu.in',
+  'shraddhahd@rvce.edu.in',
+  'shreyabt@rvce.edu.in',
+  'daminin@rvce.edu.in',
+  'dhanushcu@rvce.edu.in',
+  'vallabhvk@rvce.edu.in',
+  'rahulsajjan@rvce.edu.in',
+  'aishwaryass@rvce.edu.in',
+  'nischithask@rvce.edu.in',
+  'deepamalan@rvce.edu.in',
+  'someshnandi@rvce.edu.in',
+  'rajeshrm@rvce.edu.in',
+  'manasam@rvce.edu.in',
+  'harshitha@rvce.edu.in',
+  'rushikeshap@rvce.edu.in',
+  'pranikaj@rvce.edu.in',
+  'soumyaa@rvce.edu.in',
+  'jyothis@rvce.edu.in',
+  'sumab_rao@rvce.edu.in',
+  'sindhudv@rvce.edu.in',
+  'nithyashreegd@rvce.edu.in',
+  'minalmoharir@rvce.edu.in',
+  'pavithrah@rvce.edu.in',
+  'manasmn@rvce.edu.in',
+  'neethus@rvce.edu.in',
+  'shwetababup@rvce.edu.in',
+  'rajashreeshettar@rvce.edu.in',
+  'srividyams@rvce.edu.in',
+  'kalacl@rvce.edu.in',
+  'nagarajags@rvce.edu.in',
+  'sandhya.sampangi@rvce.edu.in',
+  'ganashree@rvce.edu.in',
+  'vijayalakshmi@rvce.edu.in',
+  'anupamakumar@rvce.edu.in',
+  'viswavardhank@rvce.edu.in',
+  'narasimhaswamys@rvce.edu.in',
+  'ravisharadhya@rvce.edu.in',
+  'geethaks@rvce.edu.in',
+  'uttarakumari@rvce.edu.in',
+  'padmajakv@rvce.edu.in',
+  'prasannakumar@rvce.edu.in',
+  'rameshkb@rvce.edu.in',
+  'anandjatti@rvce.edu.in',
+  'veenadevi@rvce.edu.in',
+  'abhayadeshpande@rvce.edu.in',
+  'mahesha@rvce.edu.in',
+  'shilpadr@rvce.edu.in',
+  'govindarajum@rvce.edu.in',
+  'sujathadb@rvce.edu.in',
+  'chethanag@rvce.edu.in',
+  'sujathah@rvce.edu.in',
+  'rohinish@rvce.edu.in',
+  'tabithajanumala@rvce.edu.in',
+  'deepashree@rvce.edu.in',
+  'rajanikatiyar@rvce.edu.in',
+  'nethravathika@rvce.edu.in',
+  'harsha@rvce.edu.in',
+  'ramavenkateswarann@rvce.edu.in',
+  'roopaj@rvce.edu.in',
+  'rajasreepm@rvce.edu.in',
+  'pnarashimaraja@rvce.edu.in',
+  'veenadivyak@rvce.edu.in',
+  'sowmyanagk@rvce.edu.in',
+  'rajith.bkr@rvce.edu.in',
+  'ravishankarholla@rvce.edu.in',
+  'sujatapm@rvce.edu.in',
+  'neetabm@rvce.edu.in',
+  'deepikaprabhakar@rvce.edu.in',
+  'shwethaprabhun@rvce.edu.in',
+  'anushashekar@rvce.edu.in',
+  'praveens@rvce.edu.in',
+  'pratibhakantanavar@rvce.edu.in',
+  'sindhur@rvce.edu.in',
+  'avikbanerjee@rvce.edu.in',
+  'ravishankars@rvce.edu.in',
+  'usharani@rvce.edu.in',
+  'kiranv@rvce.edu.in',
+  'jayanthipn@rvce.edu.in',
+  'kariyappabs@rvce.edu.in',
+  'shylashreen@rvce.edu.in',
+  'srividyap@rvce.edu.in',
+  'sowmyakb@rvce.edu.in',
+  'eleenamohapatra@rvce.edu.in',
+  'nagamanik@rvce.edu.in',
+  'kumaraswamyhv@rvce.edu.in',
+  'sreelakshmik@rvce.edu.in',
+  'rojareddyb@rvce.edu.in',
+  'premanandabs@rvce.edu.in',
+  'bhagyar@rvce.edu.in',
+  'shanthip@rvce.edu.in',
+  'kamakshimb@rvce.edu.in',
+  'shambulingam@rvce.edu.in',
+  'sandhyahb@rvce.edu.in',
+  'nagendrann@rvce.edu.in',
+  'mahalakshmimn@rvce.edu.in',
+  'rakeshkr@rvce.edu.in',
+  'ksaraswathi@rvce.edu.in',
+  'ranjanig@rvce.edu.in',
+  'mamathags@rvce.edu.in',
+  'sagarbm@rvce.edu.in',
+  'ashwinikb@rvce.edu.in',
+  'vanishreek@rvce.edu.in',
+  'merinmeleet@rvce.edu.in',
+  'raghavendrap@rvce.edu.in',
+  'rekhabs@rvce.edu.in',
+  'shwetha.ise@rvce.edu.in',
+  'bksrinivas@rvce.edu.in',
+  'sushmithan@rvce.edu.in',
+  'chethanar@rvce.edu.in',
+  'kavithasn@rvce.edu.in',
+  'rashmir@rvce.edu.in',
+  'analamr@rvce.edu.in',
+  'padmashreet@rvce.edu.in',
+  'poornimapk@rvce.edu.in',
+  'jasmineks@rvce.edu.in',
+  'ushaj@rvce.edu.in',
+  'andhedharani@rvce.edu.in',
+  'renukaprasadb@rvce.edu.in',
+  'chandrashekarbh@rvce.edu.in',
+  'deepikak@rvce.edu.in',
+  'mohanaradhya@rvce.edu.in',
+  'divyatl@rvce.edu.in',
+  'saravananc@rvce.edu.in',
+  'chandrani@rvce.edu.in',
+  'savitas.sheelavant@rvce.edu.in',
+  'savithar@rvce.edu.in',
+  'prashanthk@rvce.edu.in',
+  'hod_civil@rvce.edu.in',
+  'radhakrishna@rvce.edu.in',
+  'anantharamav@rvce.edu.in',
+  'vinodar@rvce.edu.in',
+  'lokeshwarim@rvce.edu.in',
+  'nethravathis@rvce.edu.in',
+  'durgaprashanthl@rvce.edu.in',
+  'varunam@rvce.edu.in',
+  'sindhud@rvce.edu.in',
+  'sunils@rvce.edu.in',
+  'praveenkumark@rvce.edu.in',
+  'gajalakshmik@rvce.edu.in',
+  'somanathmb@rvce.edu.in',
+  'venugopalg@rvce.edu.in',
+  'vikasm@rvce.edu.in',
+  'vageeshhp@rvce.edu.in',
+  'shrithisb@rvce.edu.in',
+  'ramthilak@rvce.edu.in',
+  'ravikiransw@rvce.edu.in',
+  'shashikirancr@rvce.edu.in',
+  'gowthamprasadme@rvce.edu.in',
+  'ashwinthammaiahk@rvce.edu.in',
+  'renukadevimv@rvce.edu.in',
+  'raghavendrat@rvce.edu.in',
+  'madhavik@rvce.edu.in',
+  'anjaneyappa@rvce.edu.in',
+  'archanamr@rvce.edu.in',
+  'rajeswararao@rvce.edu.in',
+  'subramanyakn@rvce.edu.in',
+  'nagendragupta@rvce.edu.in',
+  'vijayakumar@rvce.edu.in',
+  'ramaa@rvce.edu.in',
+  'shobhans@rvce.edu.in',
+  'vivekanands@rvce.edu.in',
+  'chitrabt@rvce.edu.in',
+  'vikramnb@rvce.edu.in',
+  'binduashwini@rvce.edu.in',
+  'shruthimn@rvce.edu.in',
+  'nandinibiem@rvce.edu.in',
+  'bhaskarmg@rvce.edu.in',
+  'naraharins@rvce.edu.in',
+  'supreethr@rvce.edu.in',
+  'ravindraskulkarni@rvce.edu.in',
+  'promiocharlesf@rvce.edu.in',
+  'benjaminr@rvce.edu.in',
+  'praneshkumarsr@rvce.edu.in',
+  'ssrinivasan@rvce.edu.in',
+  'mukeshm@rvce.edu.in',
+  'karthikvele@rvce.edu.in',
+  'ektajain@rvce.edu.in',
+  'sraja@rvce.edu.in',
+  'nagashreenrao@rvce.edu.in',
+  'jagadishhpatil@rvce.edu.in',
+  'ranganathd@rvce.edu.in',
+  'vinodkallur@rvce.edu.in',
+  'basavarajarj@rvce.edu.in',
+  'vidyac@rvce.edu.in',
+  'rajalakshmim@rvce.edu.in',
+  'ujwalshreenagm@rvce.edu.in',
+  'manjulasarode@rvce.edu.in',
+  'vinuthamoses@rvce.edu.in',
+  'muralidharapl@rvce.edu.in',
+  'anupamavj@rvce.edu.in',
+  'hemalathajn@rvce.edu.in',
+  'ajaykm@rvce.edu.in',
+  'renumadhavi@rvce.edu.in',
+  'sudarshanbg@rvce.edu.in',
+  'anjaneyag@rvce.edu.in',
+  'ramakrishna@rvce.edu.in',
+  'tgupta@rvce.edu.in',
+  'shwethakp@rvce.edu.in',
+  'hod.chemistry@rvce.edu.in',
+  'ravirajak@rvce.edu.in',
+  'swarnamp@rvce.edu.in',
+  'manjunathac@rvce.edu.in',
+  'divakarsg@rvce.edu.in',
+  'shamaan.mp@rvce.edu.in',
+  'sridharanm@rvce.edu.in',
+  'vishnumurthyka@rvce.edu.in',
+  'girishkumars@rvce.edu.in',
+  'swethasm@rvce.edu.in',
+  'ritahs@rvce.edu.in',
+  'nradha@rvce.edu.in',
+  'jayalathag@rvce.edu.in',
+  'neethighiya@rvce.edu.in',
+  'nandeeshkumarc@rvce.edu.in',
+  'savithrishashidhar@rvce.edu.in',
+  'prakashr@rvce.edu.in',
+  'sowmyam@rvce.edu.in',
+  'satishvm@rvce.edu.in',
+  'sailajay@rvce.edu.in',
+  'sujathaa@rvce.edu.in',
+  'vidyavathipatil@yahoo.com',
+  'nivnirmal@gmail.com',
+  'drravikm@rvce.edu.in',
+  'rajashekarpl@rvce.edu.in',
+  'sumannp@rvce.edu.in',
+  'harishm@rvce.edu.in',
+  'kirankumardl@rvce.edu.in',
+  'venugopalk@rvce.edu.in',
+  'niranjanpk@rvce.edu.in',
+  'sumanm@rvce.edu.in',
+  'prasannakt@rvce.edu.in',
+  'sakshath.tn@gmail.com',
+  'hemanthkumarb@rvce.edu.in',
+  'kirthigam@rvce.edu.in',
+  'vyshnavid@rvce.edu.in',
+  'dirped@rvce.edu.in',
+  'sports@rvce.edu.in',
+]);
 
 export const DEFAULT_CLASSIFICATION_RULES: ClassificationRule[] = [
   {
@@ -635,6 +916,154 @@ const SPORTS_CULTURAL_FEST_REGEX =
 
 const REACT_FEST_REGEX = /\bREACT\b/;
 
+// Dr. B M Sagar (Coding Club Head & Dean Student Affairs) sender identification
+const BM_SAGAR_EMAILS = new Set([
+  'sagarbm@rvce.edu.in',
+  'bmsagar@rvce.edu.in',
+  'dean.studentaffairs@rvce.edu.in',
+  'deanstudentaffairs@rvce.edu.in',
+]);
+
+const BM_SAGAR_NAME_REGEX =
+  /\b(?:dr\.?\s*)?(?:b\.?\s*m\.?\s*sagar|bm\s*sagar|sagar\s*b\.?\s*m\.?|sagar\s+bm)\b/i;
+
+// Extra-curricular, events & campus activities sent by important RVCE senders -> General Inbox (NOT Clubs, NOT Spam)
+const BM_SAGAR_EXTRA_ACTIVITIES_REGEX =
+  /\b(walkathon|hackathon|hack-?a-?thon|ideathon|datathon|makeathon|codeathon|codathon|marathon|cyclothon|fun\s+run|rvce\s+run|5k\s+run|10k\s+run|sports|athletics|tournament|cultural|fests?|8th\s*mile|eighth\s+mile|carv\b|evoke\b|auditions?|competitions?|contests?|quiz\s+(?:competition|contest|event)|debate|model\s+united\s+nations|\bmun\b|workshops?|webinars?|seminars?|symposiums?|summits?|conferences?|exhibitions?|awareness\s+(?:program|programme|drive|camp|session|rally)|extra-?curricular|extra\s+activit(?:y|ies)|co-?curricular|student\s+affairs|student\s+welfare|anti-?ragging|campus\s+events?|annual\s+day|founders?\s+day|independence\s+day|republic\s+day|kannada\s+rajyotsava|yoga\s+day|ethnic\s+day|freshers|farewell|convocation|graduation\s+day|inauguration|felicitation|celebrations?|guest\s+lecture|invited\s+talk|orientation\s+program|hostel|grievance|bonafide|id\s+card|bus\s+pass|scholarship|alumni\s+(?:meet|talk|interaction)|talent\s+(?:hunt|show)|wellness\s+(?:session|program|camp)|fitness\s+(?:challenge|drive|event))\b/i;
+
+// RVCE Sports / Physical Education senders (default to General unless Academic/Clubs/Surveys/Volunteering)
+const RVCE_SPORTS_SENDERS = new Set(['dirped@rvce.edu.in', 'sports@rvce.edu.in']);
+
+// Genuine club operations / club-focused content (evaluated ONLY after stripping email signatures)
+const GENUINE_CLUB_OPERATIONS_REGEX =
+  /\b(club\s+(?:recruitment|recruitments|induction|inductions|orientation|membership|members?|registration|registrations|meeting|meetings|session|sessions|fair|expo|council|heads?|coordinators?|leads?|core\s+team|activities|activity|event|events|auditions?|interviews?|selection|drive|handbook|charter|formation|proposal|proposals|report|reports|budget|fund|funding)|student\s+clubs?|technical\s+clubs?|cultural\s+clubs?|all\s+clubs?|new\s+club|join\s+(?:the\s+|our\s+)?[a-z0-9\s-]{0,24}club|coding\s+club\s+(?:recruitment|recruitments|induction|inductions|orientation|meeting|meetings|session|sessions|members?|membership|core\s+team|selection|drive|interview|interviews|registration|registrations|activity|activities|event|events|boot\s*camp|contest|chapter))\b/i;
+
+// Signature line markers to strip so faculty/admin titles ("Coding Club Head", "Faculty Advisor", "Dean Student Affairs", etc.) never trigger Clubs
+const SIGNATURE_TITLE_LINE_REGEX =
+  /\b(dean\s*[-–,:&]?\s*(?:student\s+affairs|academics|research|placement)|coding\s+club\s+head|head\s*[-–,:]?\s*[a-z0-9\s&]{0,28}club|faculty\s+(?:advisor|coordinator|mentor|in-?charge)\s*[-–,:]?\s*[a-z0-9\s&]{0,28}club|club\s+(?:advisor|coordinator|head|mentor|in-?charge)|dr\.?\s*b\.?\s*m\.?\s*sagar|b\.?\s*m\.?\s*sagar|(?:assistant|associate)?\s*professor\s*(?:&|and)?\s*(?:head|dean|hod)?|head\s+of\s+(?:the\s+)?department|vice\s*principal|principal\b|r\.?\s*v\.?\s*college\s+of\s+engineering|dept\.?\s+of\s+|department\s+of\s+)\b/i;
+
+const SIGNATURE_ACTION_VERB_REGEX =
+  /\b(invites?|inviting|announces?|announcing|conducts?|conducting|organizing|organising|recruitment|induction|register|registration|submit|submission|join|apply|participate|schedule|scheduled|attend|mandatory|deadline|session|meeting)\b/i;
+
+/**
+ * Returns true if the email originates from Dr. B M Sagar (Coding Club Head & Dean Student Affairs).
+ */
+export function isBmSagarSender(input: {
+  fromName?: string;
+  fromEmail?: string;
+}): boolean {
+  const fromAddr = extractEmailAddress(input.fromEmail || '');
+  if (fromAddr && BM_SAGAR_EMAILS.has(fromAddr)) {
+    return true;
+  }
+  const cleanName = decodeHtmlEntities(input.fromName || '');
+  if (cleanName && BM_SAGAR_NAME_REGEX.test(cleanName)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Returns true if the email originates from ANY trusted RVCE leadership, faculty, administration,
+ * sports, or authorized personal-domain faculty address.
+ * These senders must NEVER be classified as Spam and must be classified strictly by body content.
+ */
+export function isImportantRvceSender(input: {
+  fromName?: string;
+  fromEmail?: string;
+}): boolean {
+  if (isBmSagarSender(input)) {
+    return true;
+  }
+  const fromAddr = extractEmailAddress(input.fromEmail || '');
+  return Boolean(fromAddr && IMPORTANT_RVCE_SENDERS.has(fromAddr));
+}
+
+/**
+ * Strips trailing email signatures and standalone title lines so signature titles
+ * (e.g., "Dr. B M Sagar, Dean Student Affairs & Coding Club Head") do not falsely
+ * trigger club classification on non-club emails.
+ */
+export function stripEmailSignature(text?: string): string {
+  if (!text) return '';
+  let cleaned = decodeHtmlEntities(text).replace(/\r\n/g, '\n');
+
+  // 1. Cut off standard delimiter blocks (-- , ____, ----)
+  cleaned = cleaned.replace(/\n\s*(?:--\s*|___{2,}|---{2,})\n[\s\S]*$/, '');
+
+  // 2. Cut off multiline sign-off blocks (Regards, Thanks & Regards, Warm regards, etc.)
+  cleaned = cleaned.replace(
+    /(?:^|\n)\s*(?:thanks\s*(?:&|and)\s*regards|thank\s+you\s*(?:&|and)\s*regards|with\s+(?:warm\s+|best\s+|kind\s+)?regards|warm\s+regards|best\s+regards|kind\s+regards|regards|thanking\s+you|yours\s+(?:sincerely|faithfully|truly)|sd\/-)[\s,:\-]*[\s\S]*$/i,
+    ''
+  );
+
+  // 3. Cut off inline sign-offs in single-line Gmail snippets (e.g., "... Regards, Dr. B M Sagar, Coding Club Head")
+  cleaned = cleaned.replace(
+    /(?:^|[\s.!?])(?:thanks\s*(?:&|and)\s*regards|with\s+(?:warm\s+|best\s+|kind\s+)?regards|warm\s+regards|best\s+regards|kind\s+regards|regards|thanking\s+you|yours\s+(?:sincerely|faithfully))\s*[,:\-]\s*[\s\S]*$/i,
+    ''
+  );
+
+  // 4. Filter out short standalone signature/title lines
+  const keptLines = cleaned.split('\n').filter((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return true;
+    if (
+      trimmed.length <= 120 &&
+      SIGNATURE_TITLE_LINE_REGEX.test(trimmed) &&
+      !SIGNATURE_ACTION_VERB_REGEX.test(trimmed)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  // 5. Also strip inline trailing "Dr. B M Sagar, Dean Student Affairs / Coding Club Head" suffix if present at end of snippet
+  return keptLines
+    .join('\n')
+    .replace(
+      /(?:^|[\s.!?])(?:dr\.?\s*)?(?:b\.?\s*m\.?\s*sagar|bm\s*sagar)\s*[,–\-|/]\s*(?:dean|head|professor|coding\s+club|student\s+affairs)[\s\S]{0,160}$/i,
+      ''
+    )
+    .trim();
+}
+
+/**
+ * Checks whether an email from Dr. B M Sagar is genuinely about clubs (after stripping his signature
+ * and ignoring his sender display name).
+ */
+export function hasGenuineClubContentSignal(input: {
+  subject?: string;
+  snippet?: string;
+  bodyText?: string;
+}): boolean {
+  const cleanSubject = decodeHtmlEntities(input.subject || '');
+  const cleanSnippet = stripEmailSignature(input.snippet || '');
+  const cleanBody = stripEmailSignature((input.bodyText || '').slice(0, 2500));
+  const combined = `${cleanSubject} ${cleanSnippet} ${cleanBody}`.trim();
+
+  if (GENUINE_CLUB_OPERATIONS_REGEX.test(combined)) {
+    return true;
+  }
+
+  // Subject explicitly naming a club (and not a walkathon/hackathon/extra campus activity)
+  if (
+    CLUB_WORD_REGEX.test(cleanSubject) &&
+    !BM_SAGAR_EXTRA_ACTIVITIES_REGEX.test(cleanSubject)
+  ) {
+    return true;
+  }
+
+  // Body explicitly mentions a club when NOT an extra-curricular/campus event
+  if (
+    CLUB_WORD_REGEX.test(cleanBody || cleanSnippet) &&
+    !BM_SAGAR_EXTRA_ACTIVITIES_REGEX.test(combined)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 // Promotional & Marketing blasts explicitly marked as Spam (Lenovo, Unlox, Corizo, etc.)
 const PROMOTIONAL_SPAM_BRANDS_REGEX = /\b(lenovo|unlox|corizo)\b/i;
 
@@ -698,6 +1127,12 @@ export function hasClubSignal(input: {
   snippet?: string;
   bodyText?: string;
 }): boolean {
+  // For important RVCE leadership/faculty/admin senders (including Dr. B M Sagar),
+  // ignore sender display name and signature titles so only genuinely club-focused bodies route to Clubs.
+  if (isImportantRvceSender(input)) {
+    return hasGenuineClubContentSignal(input);
+  }
+
   const textCombined = decodeHtmlEntities(
     `${input.fromName || ''} ${input.subject || ''} ${input.snippet || ''} ${(
       input.bodyText || ''
@@ -1030,8 +1465,146 @@ export interface DeterministicMatchResult {
 }
 
 /**
+ * Dedicated content-based classifier for all important RVCE senders (Principal, Vice Principal,
+ * Deans, HODs, RVCE faculty, admin, sports, and Dr. B M Sagar).
+ * Strips email signatures and ignores sender display names so titles never falsely send mails to Clubs.
+ * NEVER classifies these emails as Spam — even if Gmail applies a SPAM label or the sender uses a personal domain.
+ * Returns null only for genuinely ambiguous emails so Gemini can inspect the signature-stripped body.
+ */
+const BM_SAGAR_HIGH_PRIORITY_EXTRA_REGEX =
+  /\b(walkathon|hackathon|hack-?a-?thon|ideathon|datathon|makeathon|codeathon|codathon|marathon|cyclothon|fun\s+run|rvce\s+run|5k\s+run|10k\s+run|sports\s+(?:day|trials?|meet|event|events|tournament)|athletics\s+meet|inter-?collegiate\s+(?:sports|tournament|match)|cultural\s+(?:fest|event|events|night|day|auditions?)|8th\s*mile|eighth\s+mile|carv\b|evoke\b|college\s+fest|department(?:al)?\s+fest|annual\s+fest|tech\s*fest|annual\s+day|founders?\s+day|kannada\s+rajyotsava|yoga\s+day|ethnic\s+day|independence\s+day|republic\s+day|extra-?curricular|extra\s+activit(?:y|ies)|co-?curricular)\b/i;
+
+/**
+ * Checks whether an email is about extra-curricular activities, events, walkathons,
+ * hackathons, sports, fests, or workshops (after stripping email signatures).
+ */
+export function hasExtraActivitiesSignal(input: {
+  subject?: string;
+  snippet?: string;
+  bodyText?: string;
+}): boolean {
+  const cleanSubject = decodeHtmlEntities(input.subject || '');
+  const cleanSnippet = stripEmailSignature(input.snippet || '');
+  const cleanBody = stripEmailSignature((input.bodyText || '').slice(0, 2500));
+  const combined = `${cleanSubject} ${cleanSnippet} ${cleanBody}`.trim();
+  return (
+    BM_SAGAR_HIGH_PRIORITY_EXTRA_REGEX.test(combined) ||
+    BM_SAGAR_EXTRA_ACTIVITIES_REGEX.test(combined) ||
+    hasSportsCulturalFestSignal({
+      fromName: '',
+      fromEmail: '',
+      subject: cleanSubject,
+      snippet: cleanSnippet,
+      bodyText: cleanBody,
+    })
+  );
+}
+
+export function matchImportantRvceSenderDeterministically(
+  msg: {
+    fromName?: string;
+    fromEmail?: string;
+    subject?: string;
+    snippet?: string;
+    bodyText?: string;
+    labelIds?: string[];
+  },
+  rules: ClassificationRule[]
+): DeterministicMatchResult | null {
+  const volunteeringRule = rules.find((r) => r.id === 'volunteering') || null;
+  const surveysRule = rules.find((r) => r.id === 'surveys') || null;
+  const clubsRule = rules.find((r) => r.id === 'clubs') || null;
+  const academicRule = rules.find((r) => r.id === 'academic') || null;
+
+  const fromAddr = extractEmailAddress(msg.fromEmail || '');
+  const cleanSubject = decodeHtmlEntities(msg.subject || '');
+  const cleanSnippet = stripEmailSignature(msg.snippet || '');
+  const cleanBody = stripEmailSignature((msg.bodyText || '').slice(0, 2500));
+  const cleanedInput = {
+    fromName: '',
+    fromEmail: '',
+    subject: cleanSubject,
+    snippet: cleanSnippet,
+    bodyText: cleanBody,
+  };
+  const combinedCleaned = `${cleanSubject} ${cleanSnippet} ${cleanBody}`.trim();
+
+  // 1. Surveys
+  if (surveysRule && hasSurveySignal(cleanedInput)) {
+    return {
+      categoryId: surveysRule.id,
+      rule: surveysRule,
+      matchedEntry: 'survey signal',
+    };
+  }
+
+  // 2. Volunteering
+  if (volunteeringRule && hasStrongVolunteeringSignal(cleanSubject, cleanSnippet, cleanBody)) {
+    return {
+      categoryId: volunteeringRule.id,
+      rule: volunteeringRule,
+      matchedEntry: 'volunteering drive',
+    };
+  }
+
+  // 3. Academic (Experiential Learning / CIE / SEE / exams / coursework / academic circulars)
+  if (
+    academicRule &&
+    (hasExperientialLearningSignal(cleanedInput) || hasStrictAcademicSignal(cleanedInput))
+  ) {
+    return {
+      categoryId: academicRule.id,
+      rule: academicRule,
+      matchedEntry: 'academic content (RVCE sender)',
+    };
+  }
+
+  // 4. Explicit extra activities (walkathon, hackathon, sports, cultural, fests) -> General
+  if (
+    BM_SAGAR_HIGH_PRIORITY_EXTRA_REGEX.test(combinedCleaned) ||
+    hasSportsCulturalFestSignal(cleanedInput)
+  ) {
+    return {
+      categoryId: 'general',
+      rule: null,
+      matchedEntry: 'extra-curricular / campus activity',
+    };
+  }
+
+  // 5. Genuinely about Clubs (signature stripped, display name ignored) -> Clubs
+  if (clubsRule && hasGenuineClubContentSignal(cleanedInput)) {
+    return {
+      categoryId: clubsRule.id,
+      rule: clubsRule,
+      matchedEntry: 'genuine club content',
+    };
+  }
+
+  // 6. Broader extra activities, events, workshops, seminars, sports dept, campus notices -> General
+  if (
+    BM_SAGAR_EXTRA_ACTIVITIES_REGEX.test(combinedCleaned) ||
+    (fromAddr && RVCE_SPORTS_SENDERS.has(fromAddr))
+  ) {
+    return {
+      categoryId: 'general',
+      rule: null,
+      matchedEntry: 'campus activity / event notice',
+    };
+  }
+
+  // Ambiguous important RVCE email: let Gemini inspect the signature-stripped body (or local fallback -> general, NEVER spam)
+  return null;
+}
+
+/**
+ * Backward-compatible alias for matchImportantRvceSenderDeterministically.
+ */
+export const matchBmSagarDeterministically = matchImportantRvceSenderDeterministically;
+
+/**
  * Strict single-category deterministic classifier (From-only, never matches To:):
  * 1. Personal SENT emails & Google Security Alerts -> General Inbox
+ * 1.5. Important RVCE Leadership, Faculty, Admin & Sports Senders (incl. Dr. B M Sagar) -> routed strictly by signature-stripped body (Academic / Extra Activities->General / Genuine Clubs, NEVER Spam)
  * 2. Clubs Override (HIGHEST priority over Academic): word "club" in subject/sender/body or club events -> Clubs
  * 3. Surveys (survey/questionnaire/feedback forms) -> Surveys
  * 4. Volunteering (nss@rvce.edu.in, nccrvce@rvce.edu.in, or volunteering drives) -> Volunteering
@@ -1079,6 +1652,12 @@ export function matchMessageDeterministically(
       rule: null,
       matchedEntry: 'Google security alert',
     };
+  }
+
+  // 1.5. Important RVCE Leadership, Faculty, Admin & Sports Senders (incl. Dr. B M Sagar):
+  // NEVER classify as Spam; strictly inspect signature-stripped body for Academic / Extra Activities->General / Genuine Clubs.
+  if (isImportantRvceSender(msg)) {
+    return matchImportantRvceSenderDeterministically(msg, rules);
   }
 
   // 2. CLUBS OVERRIDE (Highest priority over Academic, even if sent/forwarded by faculty, HOD, Librarian, or Dean)
@@ -1289,6 +1868,16 @@ export function classifyMessageLocallyFallback(
       reason: directMatch.rule
         ? `Matched ${directMatch.rule.shortName} (${directMatch.matchedEntry}).`
         : `Routed to General Inbox (${directMatch.matchedEntry}).`,
+    };
+  }
+
+  // Important RVCE senders that did not match Surveys/Volunteering/Academic/Genuine Clubs default cleanly to General (NEVER Spam or false Clubs)
+  if (isImportantRvceSender(msg)) {
+    return {
+      categoryId: 'general',
+      confidence: 0.9,
+      matchedBy: 'directory',
+      reason: 'Routed to General Inbox (important RVCE sender).',
     };
   }
 
