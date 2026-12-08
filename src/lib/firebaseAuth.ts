@@ -45,22 +45,21 @@ interface PersistedGmailToken {
   scopeVersion?: number;
 }
 
-// Official RVCE Workspace Firebase Web App config (public browser client config for nexamail-28f2e)
+// Official RVCE Workspace Firebase Web App config (public browser client config for nexamail-ddf3d)
 const RVCE_WORKSPACE_FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyC6PaB1z7ATsQXSpyzZtNThCX6Z2wAvRcw',
-  authDomain: 'nexamail-28f2e.firebaseapp.com',
-  projectId: 'nexamail-28f2e',
-  storageBucket: 'nexamail-28f2e.firebasestorage.app',
-  messagingSenderId: '835221544181',
-  appId: '1:835221544181:web:615578f4e0353e8893f9bc',
-  measurementId: 'G-YWMDZXHZWD',
+  apiKey: 'AIzaSyAVEpv5ZyUmvDSvXjQwfrKd0NKfzVMNoMQ',
+  authDomain: 'nexamail-ddf3d.firebaseapp.com',
+  projectId: 'nexamail-ddf3d',
+  storageBucket: 'nexamail-ddf3d.firebasestorage.app',
+  messagingSenderId: '448249918094',
+  appId: '1:448249918094:web:762d0a7a8b994bb8618fdf',
 };
 
 const isAiStudioOrLocalHost =
   typeof window !== 'undefined' &&
   /^(localhost|127\.0\.0\.1|ais-(dev|pre)-)/i.test(window.location.hostname || '');
 
-// On public production hosts (Vercel/Render), default to the @rvce.edu.in Workspace project (nexamail-28f2e).
+// On public production hosts (Vercel/Render), default to the @rvce.edu.in Workspace project (nexamail-ddf3d).
 // Direct literal import.meta.env.VITE_* expressions are required so Vite statically replaces them at build time.
 const viteApiKey = import.meta.env.VITE_FIREBASE_API_KEY?.trim();
 const viteAuthDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim();

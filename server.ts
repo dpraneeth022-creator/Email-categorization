@@ -159,10 +159,14 @@ function sanitizeGmailApiError(
   }
 
   if (status === 403 && (combined.includes('disabled') || combined.includes('not been used'))) {
+    const projectMatch = rawBody.match(/project\s+([a-z0-9-]+)/i);
+    const projectHint = projectMatch?.[1]
+      ? ` on Google Cloud project ${projectMatch[1]}`
+      : '';
     return {
       status: 403,
       code: 'GMAIL_API_DISABLED',
-      error: 'Gmail API access is temporarily unavailable. Please try again shortly.',
+      error: `Gmail API is disabled or not enabled${projectHint}. Enable Gmail API for that exact project and re-authorize.`,
     };
   }
 
